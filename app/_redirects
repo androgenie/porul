@@ -1,0 +1,10 @@
+# The app's own addresses all open index.html. Any other address gets 404.html with status 404. Keep in step with readRoute() in js/app.js.
+/w/* / 200
+/en/* / 200
+/search / 200
+/search/* / 200
+/find / 200
+/write / 200
+/saved / 200
+/settings / 200
+/about / 200

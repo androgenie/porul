@@ -1,0 +1,12 @@
+// Cloudflare Workers, files only: publishes the folder app/ as it is. No build step.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "porul",
+  "compatibility_date": "2026-12-23",
+  "assets": { "directory": "./app", "not_found_handling": "404-page" },   // which addresses belong to the app: app/_redirects
+  // Libin's address for the app. Cloudflare makes the DNS record and certificate on the first deploy.
+  // Once the repository is connected in Cloudflare, every push to main is public here.
+  "routes": [{ "pattern": "porul.libinthathappilly.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

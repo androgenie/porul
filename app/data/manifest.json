@@ -1,0 +1,34 @@
+{
+ "format": 1,
+ "sources": {
+  "sabdatharavali": {
+   "name": "ശബ്ദതാരാവലി",
+   "type": "ml-ml",
+   "licence": "CC BY-SA 4.0",
+   "words": 56987,
+   "entries": 55632,
+   "shard": 1024,
+   "files": 55
+  },
+  "datuk": {
+   "name": "Datuk",
+   "type": "ml-ml",
+   "licence": "ODbL 1.0",
+   "words": 82167,
+   "entries": 83579,
+   "shard": 1024,
+   "files": 82
+  },
+  "ekkurup": {
+   "name": "E.K. Kurup",
+   "type": "en-ml",
+   "licence": "CC BY-SA 4.0",
+   "words": 261190,
+   "groups": 34624,
+   "shard": 1024,
+   "files": 34,
+   "linkShard": 4096,
+   "english": 57759
+  }
+ }
+}

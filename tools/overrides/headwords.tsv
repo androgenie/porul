@@ -1,0 +1,270 @@
+# Manual headword decisions. source <TAB> id (Datuk) or headword as typed (Sabdatharavali) <TAB> forms separated by | <TAB> reason
+# A form starting with ~ is searchable but unsure.
+datuk	16	അകങ്കൈ	quotes inside word
+datuk	73	അകപ്പരിവാരം	etymology typed in headword
+datuk	448	അക്രേയ	lost vowel
+datuk	691	അക്ഷോടം|അക്ഷോടകം|അക്ഷോഡം|അക്ഷോഡകം|അക്കോളം|ആഖോടം|അക്രോത്ത്	joined words, lost vowel
+datuk	1024	അഗ്ര	correct as typed
+datuk	1111	അഗ്രേ	lost vowel
+datuk	1113	അഗ്രേസരൻ	lost vowel
+datuk	1130	അഘർമ	broken letter
+datuk	1464	അചരമ	first letter, shown by alphabetical place
+datuk	2913	ആദ്യപ്രസൂതി	correct as typed
+datuk	3498	അനഭിപ്രേത	lost vowel
+datuk	3396	അനന്തദ്വാദശി	hyphen
+datuk	7603	അർത്ഥാന്തരസംക്രമിതവാച്യം|സംക്രമിതവാച്യം	first part missing, shown by alphabetical place
+datuk	8114	അലങ്കാരസാധനചതുഷ്ടയം|സാധനചതുഷ്ടയം	first part missing, shown by alphabetical place
+datuk	10078	അസ്ത്രൈണ	lost vowel
+datuk	10659	ആകാശചമസൻ	hyphen
+datuk	10929	ആഘ്രേയ	lost vowel
+datuk	10957	ആംഗ്ലോ-ഇന്ത്യൻ	correct as typed
+datuk	11498	ആത്യന്തിക	first letter
+datuk	11506	ആഥർവണം	first letter
+datuk	11893	ആന്തുറനായർ|ആന്തൂർനായർ|ആന്തൂരാൻ|ആന്തുറ|ആന്തിയൻ	list in brackets
+datuk	12281	ആമ്രഗന്ധകം	correct as typed
+datuk	12282	ആമ്രപഞ്ചകം	correct as typed
+datuk	14314	ഇപ്പാപ്പം|ഉപ്പാപ്പം|അപ്പാപ്പം|പാപ്പം	list in brackets
+datuk	14996	ഇറക്കുമതി	stray sign
+datuk	15054	ഇറുക്കീസ്|അർക്കീസ്|അറുക്കീസ്	meaning typed in headword
+datuk	15168	ഈത്തൾ|ഇതുകൾ|ഈത്തുങ്ങൾ|ഇവറ്റകൾ|ഇവത്തുങ്ങൾ	label typed in headword
+datuk	15344	ഈഹാപുരം	first letter
+datuk	15630	ഉച്ചാർത്ത|ഉൽച്ചാർത്ത്	label typed in headword
+datuk	19150	ഊത്രാളൻ	correct as typed
+datuk	19782	നൂ	broken letter
+datuk	19997	എഡിറ്റർ	first letter
+datuk	20205	എപ്പിഫനി	first letter
+datuk	20362	എലക്ത്രോൺ	lost vowel
+datuk	21981	ഓതപ്രോത	lost vowel
+datuk	22189	ഓഷ്ഠപ്രകോപം	label expanded inside word
+datuk	22324	ഔപയിക	first letter
+datuk	22401	ഔഷ്ണ്യം	suffix joined
+datuk	22450	കക്ഷശായം|കക്ഷശായു	suffix joined
+datuk	23125	കണ്ടിൻജൻസി	stray space
+datuk	23309	കതിരാംപാച്ചിൽ	stray space
+datuk	23435	കന്മട്ടി	stray space
+datuk	23436	കന്മതിൽ	stray space
+datuk	23437	കന്മദം|കന്മതം	stray space
+datuk	23438	കന്മല	stray space
+datuk	23439	കന്മഷം	stray space
+datuk	23440	കന്മഴ	stray space
+datuk	23441	കന്മറ	stray space
+datuk	23442	കന്മാടം	lost letter, etymology കൽ-മാടം
+datuk	23443	കന്മാഷം	stray space
+datuk	23444	കന്മി	stray space
+datuk	23445	കന്മുന	stray space
+datuk	23680	കന്നിയാ|കന്നിയാവ്|കന്നിയ	label typed in headword
+datuk	23720	കന്യാവ്	label typed in headword
+datuk	23902	കപ്പാരിക്കുക	label typed in headword
+datuk	24184	കമ്യൂണിറ്റി പ്രോജക്റ്റ്	lost vowel
+datuk	24679	കരടി	etymology typed in headword
+datuk	24826	കരാംപൂ	stray space
+datuk	28966	കുടശാന്തി	first letter
+datuk	29278	കുഠാടങ്കം	first letter
+datuk	30421	കൂട്ട്	meaning typed in headword
+datuk	31109	കെന്ത്രോൻ	lost vowel
+datuk	31429	കൈത്തറി	first letter
+datuk	31490	കൈപ്പ്|കയ്പ്	full stop for comma
+datuk	31648	കൊക്കാംപന്നി	stray space
+datuk	31649	കൊക്കാംപരണ്ട	stray space
+datuk	31656	കൊക്കുക	label typed in headword
+datuk	32217	കോക്കാംപീച്ചി	stray space
+datuk	32359	കോട്ടുംപുറം	stray space
+datuk	32585	കോൽക്കനം	first letter
+datuk	32987	ക്രന്ദം	correct as typed
+datuk	33159	ക്രെയിൻ	lost vowel
+datuk	33160	ക്രേണി	lost vowel
+datuk	33163	ക്രേതൃത്വം	lost vowel
+datuk	33164	ക്രേയ	lost vowel
+datuk	33852	ഖണ്ഡമോദകം	first letter
+datuk	34867	ഗളവിദ്രധി	first letter
+datuk	34923	ഗാത്രരുഹം	stray sign
+datuk	35358	ഗുപ്തവാസം	first letter
+datuk	36218	ഗ്രെയിൻ	lost vowel
+datuk	36219	ഗ്രൈൻഡർ	lost vowel
+datuk	36220	ഗ്രൈവ	lost vowel
+datuk	36221	ഗ്രൈവം	lost vowel
+datuk	36744	ഘ്രേയം	lost vowel
+datuk	37449	ചതുരംഗഖണ്ഡം	first letter
+datuk	37936	ചർമപ്രഭേദിക	label expanded inside word
+datuk	41751	ചോറ്റി	first letter
+datuk	42025	ഛിദ്രോദരം	lost vowel, etymology -ഉദര
+datuk	42048	ഛേകം	first letter
+datuk	42533	ജംഭപ്രദ്വേഷി	label expanded inside word
+datuk	44147	ട്രെയിൻ	lost vowel
+datuk	44212	ഡി.എൻ.എ.	correct as typed
+datuk	44631	തത്രൈവ	lost vowel
+datuk	45393	തല്ലുകവി	first letter
+datuk	47920	ത്രയി	correct as typed
+datuk	48208	ത്രേത	lost vowel
+datuk	48211	ത്രേധാ	lost vowel
+datuk	48212	ത്രൈകണ്ടകം	lost vowel
+datuk	48214	ത്രൈകാല്യം	lost vowel
+datuk	48215	ത്രൈഗുണിക	lost vowel
+datuk	48217	ത്രൈണേത്രം	lost vowel
+datuk	48218	ത്രൈതം	lost vowel
+datuk	48219	ത്രൈദശിക	lost vowel
+datuk	48220	ത്രൈധ	lost vowel
+datuk	48224	ത്രൈമിശ്രകം	lost vowel
+datuk	48225	ത്രൈയംബകം	lost vowel
+datuk	48229	ത്രൈവർണികൻ	lost vowel
+datuk	48231	ത്രൈവിധ്യം	lost vowel
+datuk	48234	ത്രൈശങ്കവൻ	lost vowel
+datuk	50262	ദ്രാണ	correct as typed
+datuk	50602	ധ	label typed in headword
+datuk	50751	ധർമദ്രോഹി	lost vowel
+datuk	51257	ധ്രാഡി	correct as typed
+datuk	51373	നക്ഷത്രേശം	lost vowel
+datuk	51781	നയനാമൃതം	first letter
+datuk	53162	നിർദ്രോഹ	lost vowel
+datuk	54150	നീഗ്രോ	lost vowel
+datuk	55225	പക്ഷവാഹനൻ|പക്ഷവാഹനം	ending in brackets
+datuk	56388	പത്രച്ഛേദ്യം	correct as typed
+datuk	59771	പുത്രേഷണ	lost vowel
+datuk	59772	പുത്രേഷ്ടിക	lost vowel
+datuk	60453	പൂതക്രതായി	correct as typed
+datuk	61483	പൗംശ്ചലേയൻ	broken letter, shown by alphabetical place
+datuk	62013	പ്രതീചി	first letter
+datuk	62255	പ്രമ	correct as typed
+datuk	62256	പ്രമഗ്ന	correct as typed
+datuk	62802	പ്രോമിസറി	lost vowel
+datuk	63727	ബി.സി.	correct as typed
+datuk	64239	ഭദ്രേശൻ	lost vowel
+datuk	64352	ഭവന്തി	first letter
+datuk	65307	മജിസ്ത്രേട്ട്	lost vowel
+datuk	65788	മധ്യമങ്ങൾ	label typed in headword
+datuk	68375	മുമുക്ഷുത|മുമുക്ഷുത്വം	ending in brackets
+datuk	69407	മൈത്രഭം	correct as typed
+datuk	70128	യാമപതി	first letter
+datuk	74893	വിപ്രേശ്വരൻ	lost vowel
+datuk	74894	വിപ്രോഷകൻ	lost vowel, by alphabetical place
+datuk	77698	ശതത്രയി	correct as typed
+datuk	77713	ശതപത്രോദ്ഭവൻ	lost vowel
+datuk	78126	ശാകോദന|ശാകോദനം	ending after comma
+datuk	78796	ശൂദ്രാണി	correct as typed
+datuk	79108	ശ്രാണം	correct as typed
+datuk	79215	ശ്രേയാൻ	lost vowel
+datuk	79933	സംയത	സം+യ typed as സമ്യ
+datuk	79934	സംയതൻ	സം+യ typed as സമ്യ
+datuk	79935	സംയതപ്രാണ	സം+യ typed as സമ്യ
+datuk	79936	സംയത്ത്	സം+യ typed as സമ്യ
+datuk	79937	സംയത്ത്	സം+യ typed as സമ്യ
+datuk	79938	സംയദ്വരൻ	സം+യ typed as സമ്യ
+datuk	79939	സംയന്താവ്	സം+യ typed as സമ്യ
+datuk	79940	സംയമം	സം+യ typed as സമ്യ, letter lost
+datuk	79941	സംയമൻ	സം+യ typed as സമ്യ
+datuk	79942	സംയമനം	സം+യ typed as സമ്യ
+datuk	79943	സംയമി	സം+യ typed as സമ്യ
+datuk	79944	സംയമി	സം+യ typed as സമ്യ
+datuk	79945	സംയാത	സം+യ typed as സമ്യ
+datuk	79946	സംയാത്ര	സം+യ typed as സമ്യ
+datuk	79953	സംയുക്ത	സം+യ typed as സമ്യ
+datuk	79965	സംരക്ഷണം	സം+ര typed as സമ്ര
+datuk	79966	സംരബ്ധ	സം+ര typed as സമ്ര
+datuk	80273	സമാന്തരശ്രേണി	lost vowel
+datuk	80376	സമുച്ഛയം	broken letter
+datuk	81341	സുബ്ബൻ	first letter
+datuk	83585	റെഡ്ക്രോസ്സ് സൊസൈറ്റി	lost vowel
+stv	അകം-പുറം	അകംപുറം	hyphen
+stv	അക്ഷതങ്ങൾ (അക്ഷതം)	അക്ഷതങ്ങൾ|അക്ഷതം	full word in brackets
+stv	അച്ചിങ്ങ(അത്തിങ്ങ, അണിക്ക)	അച്ചിങ്ങ|അത്തിങ്ങ|അണിക്ക	full words in brackets
+stv	അമാനത്തു് (പെർഷ്യൻഭാഷ)	അമാനത്തു്	label in brackets
+stv	അസനവില്വാദി (തൈലം)	അസനവില്വാദി|അസനവില്വാദിതൈലം	optional word in brackets
+stv	അല്ലി, അല്ലല്ലി?	അല്ലി|അല്ലല്ലി	question mark
+stv	എൻറു ().	എൻറു	empty brackets
+stv	കൺകൊത്തി (പാമ്പു്)	കൺകൊത്തി|കൺകൊത്തിപ്പാമ്പു്	optional word in brackets
+stv	ഉൽപഞ്ജര (ല)	ഉൽപഞ്ജര|ഉൽപഞ്ജല	ending in brackets
+stv	ചെറു (ഒരു ശുദ്ധഭേദകം)	ചെറു	label in brackets
+stv	ജ, (ജൻ, ജാ, ജം), ജന്മാവു്	ജ|ജൻ|ജാ|ജം|ജന്മാവു്	full forms in brackets
+stv	തിരട്ടു (തിരണ്ടു) കല്യാണം	തിരട്ടുകല്യാണം|തിരണ്ടുകല്യാണം	word in brackets
+stv	നാരായണൻ(ഭട്ട)	നാരായണൻ	name in brackets
+stv	നെല്ലിമുള (പൊള്ള)	നെല്ലിമുള|നെല്ലിപ്പൊള്ള	second part in brackets
+stv	പച്ച (രാമതുളസി)	പച്ച	meaning in brackets
+stv	പടുവൻ(നീര്)	പടുവൻ	meaning in brackets
+stv	പിണ്ടി (വാഴത്തട)	പിണ്ടി	meaning in brackets
+stv	ബല്ലവൻ (വലലൻ)	ബല്ലവൻ|വലലൻ	full word in brackets
+stv	ബാണ-(ന)	ബാണ|ബാണന	ending in brackets
+stv	ബൃഹന്നള, ബൃഹന്നടൻ (നളൻ)	ബൃഹന്നള|ബൃഹന്നടൻ|ബൃഹന്നളൻ	second part in brackets
+stv	മണ്ഡപത്തിൻവാതിൽ, മണ്ഡപത്തുംവാതുക്കൽ (വാതിൽ)	മണ്ഡപത്തിൻവാതിൽ|മണ്ഡപത്തുംവാതുക്കൽ|മണ്ഡപത്തുംവാതിൽ	second part in brackets
+stv	മൂഷികം; മൂഷീകം	മൂഷികം|മൂഷീകം	semicolon
+stv	രാഹുഗ്രസനം,-ഗ്രാസം,-ദർശനം,-പീഡാ,-സംസ്പർശനം	രാഹുഗ്രസനം|രാഹുഗ്രാസം|രാഹുദർശനം|രാഹുപീഡാ|രാഹുസംസ്പർശനം	second part after comma
+stv	വല്ലീല-(വല്ലി + ഈല)	വല്ലീല	word split in brackets
+stv	വാർദ്ധു്റീണ(ന)സം	വാർദ്ധ്റീണസം|വാർദ്ധ്റീനസം	letter in brackets
+stv	വിശുദ്ധനഗരങ്ങൾ-൭.	വിശുദ്ധനഗരങ്ങൾ	number in headword
+stv	വീർപ്പുമുട്ടു് (മുട്ടൽ)	വീർപ്പുമുട്ടു്|വീർപ്പുമുട്ടൽ	second part in brackets
+stv	വെട്ടാവെളിവു് (ച്ചം)	വെട്ടാവെളിവു്|വെട്ടാവെളിച്ചം	ending in brackets
+stv	വ്യാഘ്രപാൽ (ത്തു്, ദം)	വ്യാഘ്രപാൽ|വ്യാഘ്രപാത്തു്|വ്യാഘ്രപാദം	endings in brackets
+stv	സോമപുത്രൻ(സുതൻ-ഭൂവു്)	സോമപുത്രൻ|സോമസുതൻ|സോമഭൂവു്	second part in brackets
+stv	സ്പർദ്ധി, (സ്പർദ്ധിനി)	സ്പർദ്ധി|സ്പർദ്ധിനി	full word in brackets
+stv	സുതവാൻ, (-വതി)	സുതവാൻ|സുതവതി	ending in brackets
+stv	ഹല്ലെലൊ(ലു)യാ-ഹി	ഹല്ലെലൊയാ|ഹല്ലെലുയാ|ഹല്ലെലുയാഹി	letters in brackets
+stv	അറപ്പു് (അറയ്പ്)	അറപ്പു്|അറയ്പ്	full word in brackets
+stv	ആമ് (ആം)	ആമ്|ആം	full word in brackets
+stv	കാറുവാർ(റു്)	കാറുവാർ|കാറുവാറു്	ending in brackets
+stv	കിങ്കിരാത(ല)ം	കിങ്കിരാതം|കിങ്കിരാലം	letter in brackets
+stv	കുണഞ്ജ(ര)ം, കുണഞ്ജി	കുണഞ്ജം|കുണഞ്ജരം|കുണഞ്ജി	letter in brackets
+stv	കുഹസ്വന(ര)ം	കുഹസ്വനം|കുഹസ്വരം	letter in brackets
+stv	ഗഗന(പുഷ്പം)കുസുമം	ഗഗനകുസുമം|ഗഗനപുഷ്പം	second part in brackets
+stv	ചുണ്ടക്കാ(ങ്ങാ)	ചുണ്ടക്കാ|ചുണ്ടങ്ങാ	ending in brackets
+stv	തിന്ത്രി(ഡീ)ണീകം	തിന്ത്രിണീകം|തിന്ത്രിഡീകം	letter in brackets
+stv	തൊട്ടിപ്പാ(ഴാ)ഷാണം	തൊട്ടിപ്പാഷാണം|തൊട്ടിപ്പാഴാണം	letter in brackets
+stv	നയനാ (നയനീ)	നയനാ|നയനീ	full word in brackets
+stv	നിരവഹാനി(ലി)കാ	നിരവഹാനികാ|നിരവഹാലികാ	letter in brackets
+stv	നൗ(വ്വു്)	നൗ|നൗവ്വു്	ending in brackets
+stv	പാദപ്രഹ(ാ)രം	പാദപ്രഹരം|പാദപ്രഹാരം	vowel sign in brackets
+stv	പങ്ക(ജ)മുഷ്ടികാ	പങ്കമുഷ്ടികാ|പങ്കജമുഷ്ടികാ	letter in brackets
+stv	പടവാ(യു്)പറക	പടവാപറക|പടവായ്പറക	letter in brackets
+stv	പത്മിനീഷ(ഖ)ണ്ഡം	പത്മിനീഷണ്ഡം|പത്മിനീഖണ്ഡം	letter in brackets
+stv	ഫണക(ധ)രൻ	ഫണകരൻ|ഫണധരൻ	letter in brackets
+stv	ഭാണ്ഡിക(ല)ൻ	ഭാണ്ഡികൻ|ഭാണ്ഡിലൻ	letter in brackets
+stv	ഭാഷി (ഭാഷിണി)	ഭാഷി|ഭാഷിണി	full word in brackets
+stv	മാർജ്ജാരീയ(ല)ം	മാർജ്ജാരീയം|മാർജ്ജാലീയം	letter in brackets
+stv	മൂഷികപ(ക)ർണ്ണി	മൂഷികപർണ്ണി|മൂഷികകർണ്ണി	letter in brackets
+stv	മുരചു(ശു്)	മുരചു|മുരശു്	ending in brackets
+stv	യുത്തു(യുൽ)	യുത്തു|യുൽ	full word in brackets
+stv	രക്ഷണം(ാ)	രക്ഷണം|രക്ഷണാ	vowel sign in brackets
+stv	സ്ഫുരണം(ാ)	സ്ഫുരണം|സ്ഫുരണാ	vowel sign in brackets
+stv	രജതാദ്രി(പ്രസ്ഥം)	രജതാദ്രി|രജതപ്രസ്ഥം	second part in brackets
+stv	രത്നനാഭൻ (വിധി)	രത്നനാഭൻ|രത്നവിധി	second part in brackets
+stv	രവിജൻ (സൂനു, പുത്രൻ, തനയൻ)	രവിജൻ|രവിസൂനു|രവിപുത്രൻ|രവിതനയൻ	second part in brackets
+stv	രുഗ്മരഥൻ (വാഹനൻ)	രുഗ്മരഥൻ|രുഗ്മവാഹനൻ	second part in brackets
+stv	ലുലാപ(യ)ം	ലുലാപം|ലുലായം	letter in brackets
+stv	വലവെ(കെ)ട്ടിക്കളി	വലവെട്ടിക്കളി|വലകെട്ടിക്കളി	letter in brackets
+stv	വസന്തബന്ധു (സഖൻ)	വസന്തബന്ധു|വസന്തസഖൻ	second part in brackets
+stv	വികങ്കത(ട)ം	വികങ്കതം|വികങ്കടം	letter in brackets
+stv	ശനകൈഃ(സ്സ്)	ശനകൈഃ|ശനകൈസ്സ്	ending in brackets
+stv	ശനിവാ(സ)രം	ശനിവാരം|ശനിവാസരം	letter in brackets
+stv	ശാം(ബൂ)കം	ശാംബൂകം	letter in brackets
+stv	ശൂന്യമുഖ(വദന)	ശൂന്യമുഖ|ശൂന്യവദന	second part in brackets
+stv	ശോഥ(ഫ)ഘ്നി	ശോഥഘ്നി|ശോഫഘ്നി	letter in brackets
+stv	സഖാ(ഇകാരാന്തം)	സഖാ	label in brackets
+stv	സുനീല(ല)ം	സുനീലം	same letter repeated
+stv	തുരംഗ(മം)	തുരംഗ|തുരംഗമം	ending in brackets
+stv	ഗജാനനൻ (ദന്തൻ, മുഖൻ, വദനൻ)	ഗജാനനൻ|ഗജദന്തൻ|ഗജമുഖൻ|ഗജവദനൻ	second part in brackets
+stv	അന്നഭേദിസിന്ദൂരം(ഭസ്മം)	അന്നഭേദിസിന്ദൂരം|അന്നഭേദിഭസ്മം	second part in brackets
+datuk	2787	അത്രച്ചെ|അത്രശ്ശെ|അത്രശ്ശേ	endings after comma
+datuk	2802	അത്ര|അത്രേ	lost vowel
+datuk	2803	അത്ര|അത്രേ	lost vowel
+datuk	2891	അദൃഷ്ടചര|അദൃഷ്ടപൂർവ	second part after comma
+datuk	6694	അമംഗലി	same word twice
+datuk	12373	ആയിട|ആയിടെ|ആയിടയ്ക്ക്	endings after comma
+datuk	13467	ആറാംവാരി|ആറാംമാരി|ആറാംമാലി	second part after comma
+datuk	13614	ഇംഗ്ലീഷ്	same word twice
+datuk	15368	ഈഴച്ചെമ്പകം|ഈഴവച്ചെമ്പകം	first part after comma
+datuk	16019	ഉത്കടാസനം|ഉത്കടികാസനം|ഉത്ക്കടുകാസനം	first part after comma
+datuk	16234	ഉത്തൃട്ടാതി|ഉത്തിരുട്ടാതി|ഉതൃട്ടാതി	first part after comma
+datuk	21480	ഒക്ടോബർ|ഒക്റ്റോബർ	middle part after comma
+datuk	23388	കഥോദ്ഘാതം|കഥോത്ഘാതം|കഥോൽഘാതം	second part after comma
+datuk	24064	കമലോദ്ഭവൻ|കമലോൽഭവൻ|കമലോത്ഭവൻ	second part after comma
+datuk	25022	കരിവി|കരുവി	middle part after comma
+datuk	25302	കലാചിക|കലാചീക	second part after comma
+datuk	25384	കലിന്ദകന്യ|കലിന്ദജ	second part after comma
+datuk	25993	കളിന്ദകന്യ|കളിന്ദജ	second part after comma
+datuk	34831	ഗവീന്ദ്രൻ|ഗവീശൻ	second part after comma
+datuk	43475	ജുമാ|ജുമ്മാ	second part after comma
+datuk	58480	പാദജൻ|പാദജന്മാവ്	second part after comma
+datuk	65187	ഭ്രൂലത|ഭ്രൂവല്ലി	second part after comma
+stv	ശീർണ്ണാംഘ്ര(പാദൻ)	ശീർണ്ണാംഘ്രി|ശീർണ്ണപാദൻ	vowel sign missing in print; second part in brackets
+stv	ബീജകോശ(ഷം)	ബീജകോശം|ബീജകോഷം	ending ം belongs to both forms
+stv	രിശ്യ(ഷ്യം)	രിശ്യം|രിഷ്യം	ending ം belongs to both forms
+stv	ചോഴ(ളം)	ചോഴം|ചോളം	ending ം belongs to both forms
+stv	മധുകാനനം (വനം)	മധുകാനനം|മധുവനം	second part in brackets

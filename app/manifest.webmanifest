@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "പൊരുൾ: മലയാളം നിഘണ്ടു",
+  "short_name": "പൊരുൾ",
+  "description": "Malayalam dictionary and word finder. Look up a word in three dictionaries at once, or find words by their letters, prasam and rhythm.",
+  "lang": "ml",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14493A",
+  "theme_color": "#14493A",
+  "categories": ["books", "education", "reference"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "വാക്ക് കണ്ടെത്താം", "short_name": "കണ്ടെത്തുക", "url": "./find", "icons": [{ "src": "icons/find-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "ശ്ലോകം എഴുതാം", "short_name": "എഴുത്ത്", "url": "./write", "icons": [{ "src": "icons/write-96.png", "sizes": "96x96", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "share/home.webp", "sizes": "780x1560", "type": "image/webp", "form_factor": "narrow", "label": "ഇന്നത്തെ വാക്ക്" },
+    { "src": "share/word.webp", "sizes": "780x1560", "type": "image/webp", "form_factor": "narrow", "label": "മൂന്നു നിഘണ്ടുക്കളിലെ അർത്ഥങ്ങൾ" },
+    { "src": "share/find.webp", "sizes": "780x1560", "type": "image/webp", "form_factor": "narrow", "label": "അക്ഷരം വച്ച് വാക്ക് കണ്ടെത്താം" },
+    { "src": "share/write.webp", "sizes": "780x1560", "type": "image/webp", "form_factor": "narrow", "label": "ശ്ലോകവും വൃത്തവും" },
+    { "src": "share/wide.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "പൊരുൾ കമ്പ്യൂട്ടറിൽ" }
+  ]
+}

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Unpacked raw files (keep only the compressed originals in sources/)
+sources/**/*.xml
+sources/**/*.yaml
+sources/**/*.yml
+sources/**/*.dtd
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+*.apk
+*.aab
+
+# Signing keys and secrets must never be committed
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
+# Cloudflare
+.wrangler/
+
+# Editors and system
+.idea/
+.vscode/
+.claude/settings.local.json
+*.swp
+.DS_Store
