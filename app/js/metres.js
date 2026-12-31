@@ -1,5 +1,5 @@
 // The metres. First Sanskrit ones, after A.R. Rajaraja Varma's Vrittamanjari (സമവൃത്തപ്രകരണം, and അർദ്ധസമവൃത്തം for HALF). "verse" is the number of the definition in the book (Sayahna's edition).
-const GANA = { മ: 'GGG', യ: 'LGG', ര: 'GLG', സ: 'LLG', ത: 'GGL', ജ: 'LGL', ഭ: 'GLL', ന: 'LLL', ഗ: 'G', ല: 'L' };
+export const GANA = { മ: 'GGG', യ: 'LGG', ര: 'GLG', സ: 'LLG', ത: 'GGL', ജ: 'LGL', ഭ: 'GLL', ന: 'LLL', ഗ: 'G', ല: 'L' };
 // name, English name, ganas, yati after these aksharams, verse, definition
 const LIST = [
   ['സ്രഗ്ദ്ധര', 'Sragdhara', 'മരഭനയയയ', [7, 14], 241, 'ഏഴേഴായ് മൂന്നു ഖണ്ഡം മരഭനയയയം സ്രഗ്ദ്ധരാവൃത്തമാകും'],
@@ -32,6 +32,37 @@ const LIST = [
   ['മല്ലിക', 'Mallika', 'രസജജഭര', [], 203, 'രം സജം ജഭരേഫമിഗ്ഗണയോഗമത്രഹി മല്ലികാ'],
   ['കുസുമമഞ്ജരി', 'Kusumamanjari', 'രനരനരനര', [], 242, 'രം നരം നരനരം നിരന്നു വരുമെങ്കിലോ കുസുമമഞ്ജരീ'],
   ['മത്തേഭം', 'Mattebham', 'തഭയജസരനഗ', [], 252, 'മത്തേഭസംജ്ഞമിഹ വൃത്തം ധരിക്ക തഭയത്തോടു ജം സരനഗം'],
+  // Session 3A (31 Dec 2026). First those that the book says are used in Malayalam, then those of which it prints a full verse, then some well known from Sanskrit poems.
+  ['സ്തിമിത', 'Stimita', 'തഭയജലല', [7], 345, 'തഭയം ജലലം മദ്ധ്യേ മുറിഞ്ഞാൽ സ്തിമിതാഭിധം'],
+  ['അതിസ്തിമിത', 'Atistimita', 'സജനജഭല', [8], 346, 'സജനം ജഭലം മദ്ധ്യേ ഛിന്നാതിസ്തിമിതാഭിധാ'],
+  ['സമ്പുടിതം', 'Samputitam', 'നസഭനഗഗ', [7], 343, 'യതിമദ്ധ്യം സമ്പുടിതം നസഭം നഗഗങ്ങളും'],
+  ['മദനാർത്ത', 'Madanartta', 'തയസഭഗഗ', [], 149, 'ചേർന്നാൽ തയ സംഭം ഗഗവൃത്തം മദനാർത്താ'],
+  ['ശങ്കരചരിതം', 'Shankaracharitam', 'സനജനഭസ', [], 209, 'സനജം നഭസഗണങ്ങളൊടിഹ ശങ്കരചരിതം'],
+  ['സമ്മതം', 'Sammatam', 'നരരലഗ', [6], 67, 'നരരലം ഗവും സമ്മതാഭിധം'],
+  ['സുഖാവഹം', 'Sukhavaham', 'നരനര', [6], 116, 'നരനരം വരുന്നതു സുഖാവഹം'],
+  ['സുമംഗല', 'Sumangala', 'ജഭജര', [], 101, 'ജഭം ജരത്തൊട്ട സുമംഗലാഭിധം'],
+  ['വിദ്യുന്മാല', 'Vidyunmala', 'മമഗഗ', [4], 17, 'മം മം ഗം ഗം വിദ്യുന്മാലാ'],
+  ['ചിത്രപദ', 'Chitrapada', 'ഭഭഗഗ', [], 18, 'ഭം ഭഗ ചിത്രപദാ ഗം'],
+  ['മാണവകം', 'Manavakam', 'ഭതലഗ', [], 19, 'മാണവകം ഭം തലഗം'],
+  ['രമണീയം', 'Ramaniyam', 'മനയ', [], 38, 'ചൊല്ലാം മം ന യ രമണീയം'],
+  ['മണിമധ്യം', 'Manimadhyam', 'ഭമസ', [], 39, 'കേൾ മണിമധ്യം ഭം മസവും'],
+  ['ചമ്പകമാല', 'Champakamala', 'ഭമസഗ', [], 44, 'ഭം മസഗം കേൾ ചമ്പകമാലാ'],
+  ['മത്ത', 'Matta', 'മഭസഗ', [], 45, 'മത്താവൃത്തം മഭസഗ ചേർന്നാൽ'],
+  ['പ്രമിതാക്ഷര', 'Pramitakshara', 'സജസസ', [], 85, 'പ്രമിതാക്ഷരയ്ക്കു സജ ചേർന്നു സസാ'],
+  ['അതിരുചിര', 'Atiruchira', 'ജഭസജഗ', [4], 119, 'ചതുര്യതിർഹ്യതിരുചിരാ ജഭസ്ജഗം'],
+  ['അശ്വഗതി', 'Ashvagati', 'ഭഭഭഭഭഗ', [], 170, 'അഞ്ചു ഭകാരമിഹാശ്വഗതിക്കൊടുവിൽ ഗുരുവും'],
+  ['ശൈലശിഖ', 'Shailashikha', 'ഭരനഭഭഗ', [], 171, 'ശൈലശിഖയ്ക്കു കേൾ ഭരനഭം ഭഗണം ഗുരുവും'],
+  ['ഛാന്ദസി', 'Chandasi', 'രരരരരഗ', [], 172, 'ഛാന്ദസീവൃത്തമാം രേഫമഞ്ചിന്നു മേലേകകം ഗം'],
+  ['നർക്കുടകം', 'Narkutakam', 'നജഭജജലഗ', [7], 189, 'നജഭജമേഴിനാൽ യതിജലം ഗുരു നർക്കുടകം'],
+  ['മേഘവിഷ്ഫൂർജ്ജിതം', 'Meghavishphurjitam', 'യമനസരരഗ', [6, 12], 218, 'മുറിഞ്ഞാറാറേഴും യമനസരരം മേഘവിഷ്ഫൂർജ്ജിതം ഗം'],
+  ['വാതോർമ്മി', 'Vatormi', 'മഭതഗഗ', [4], 58, 'വാതോർമ്മിക്കും മഭതം ഗം ഗ നാലിൽ'],
+  ['വൈശ്വദേവി', 'Vaishvadevi', 'മമയയ', [5], 90, 'മം രണ്ടഞ്ചേഴായ് വൈശ്വദേവീ യ രണ്ടും'],
+  ['മാനിനി', 'Manini', 'നജജര', [5], 100, 'നജജര കേൾ യതിയഞ്ചിൽ മാനിനീ'],
+  ['മത്തമയൂരം', 'Mattamayuram', 'മതയസഗ', [4], 121, 'നാലാൽ ഛിന്നം മത്യസഗം മത്തമയൂരം'],
+  ['വംശപത്രപതിതം', 'Vamshapatrapatitam', 'ഭരനഭനലഗ', [10], 188, 'പത്തിനു വംശപത്രപതിതം ഭരനഭനലഗം'],
+  ['കുസുമിതലതാവേല്ലിത', 'Kusumitalatavellita', 'മതനയയയ', [5, 11], 211, 'അഞ്ചാറേഴായ് മം കുസുമിതലതാവേല്ലിതാ തം ന്യയം യം'],
+  ['സുവദന', 'Suvadana', 'മരഭനയഭലഗ', [7, 14], 231, 'ഏഴേഴാറായി നില്ക്കും മരഭനയഭവും ലംഗം സുവദനാ'],
+  ['മൃഗേന്ദ്രമുഖം', 'Mrigendramukham', 'നജജരഗ', [], 0, 'ഭവതി മൃഗേന്ദ്രമുഖം നജൗ ജരൗ ഗഃ'],
 ];
 const spell = ganas => [...ganas].map(g => GANA[g]).join('');
 // "family" is the tab in the list of metres: sa, Sanskrit. Tabs appear once there is a second family.
@@ -39,14 +70,24 @@ export const METRES = LIST.map(([ml, en, ganas, yati, verse, rule]) => ({ id: en
 const by = id => METRES.find(m => m.id === id);
 // കല്യാണി stands among the Malayalam metres in the book (ഇരുപത്തിനാലുവൃത്തം), but it goes by fixed ganas and four lines, as the Sanskrit ones do. Footnote 27 gives its Sanskrit name.
 by('kalyani').other = 'വിധ്വങ്കമാല vidhvankamala';
+by('manini').other = 'മാലതി malati'; by('champakamala').other = 'രുക്മവതി rukmavati'; by('manavakam').other = 'മാണവകാക്രീഡിതകം manavakakriditakam';
+// മൃഗേന്ദ്രമുഖം, the metre of ആത്മോപദേശശതകം, is not in Vrittamanjari. The definition is Gangadasa's (Libin, 31 Dec 2026).
+by('mrigendramukham').from = 'ഗംഗാദാസൻ, ഛന്ദോമഞ്ജരി';
+// The rhythm of definition 101 is ജതജര, not the ഭ it names. Where the book speaks of thullal (page 80) it says ജ ഭ ജ ര, and both lines it gives there are so.
+by('sumangala').example = ['മതം നമുക്കഭിമതം വൃകോദരാ', 'ഹിതം പറഞ്ഞതുചിതം ഗ്രഹിക്ക നീ'];
+// സ്തിമിത (ഹരിനാമകീർത്തനം, footnote 29) and അതിസ്തിമിത end in a laghu by the definition; the book's own examples end in a guru as well.
+for (const id of ['stimita', 'atistimita']) { const m = by(id), p = m.pattern.slice(0, -1), both = [p + 'L', p + 'G']; m.choices = [both, both]; m.pattern = p + '?'; }
 // ഉപജാതി (verse 53): lines of Indravajra and Upendravajra in one shloka. The first aksharam may be either.
-export const UPAJATI = { id: 'upajati', family: 'sa', ml: 'ഉപജാതി', en: 'Upajati', yati: [], verse: 53, rule: 'അത്രേന്ദ്രവജ്രാംഘ്രിയുപേന്ദ്രവജ്ര കലർന്നുവന്നാലുപജാതിയാകും', pattern: '?' + by('indravajra').pattern.slice(1) };
+export const UPAJATI = { id: 'upajati', mixed: true, family: 'sa', ml: 'ഉപജാതി', en: 'Upajati', yati: [], verse: 53, rule: 'അത്രേന്ദ്രവജ്രാംഘ്രിയുപേന്ദ്രവജ്ര കലർന്നുവന്നാലുപജാതിയാകും', pattern: '?' + by('indravajra').pattern.slice(1) };
 METRES.splice(5, 0, UPAJATI);
+// Verse 54: lines of Vamshastham and Indravamsha together have the same name.
+METRES.push({ id: 'upajati12', mixed: true, family: 'sa', ml: 'ഉപജാതി', en: 'Upajati', yati: [], verse: 54, rule: 'മറ്റുള്ള വൃത്തങ്ങളുമിപ്രകാരമേ\nകലർന്നുവന്നാലുപജാതിതന്നെയാം', pattern: '?' + by('vamshastham').pattern.slice(1) });
 // Mattebhavikreeditam: Vrittamanjari puts one guru before shardulavikreeditam. The Sanskrit books (സഭരനമയലഗ) begin with two laghus instead of two gurus; that is accepted too.
 { const m = by('mattebhavikreeditam'), both = [m.pattern, 'LL' + m.pattern.slice(2)]; m.choices = [both, both]; m.pattern = '??' + m.pattern.slice(2); }
 // അർദ്ധസമവൃത്തം: lines 2 and 4 differ from lines 1 and 3; "even" is their pattern.
 METRES.push(...[
   ['വിയോഗിനി', 'Viyogini', 'സസജഗ', 'സഭരലഗ', 278, 'വിഷമേ സസജം ഗവും സമേ\nസഭരം ലം ഗുരുവും വിയോഗിനീ'],
+  ['വസന്തമാലിക', 'Vasantamalika', 'സസജഗഗ', 'സഭരയ', 279, 'വിഷമേ സസജം ഗഗം, സമത്തിൽ\nസഭരേഫം യ വസന്തമാലികയ്ക്ക്'],
   ['പുഷ്പിതാഗ്ര', 'Pushpitagra', 'നനരയ', 'നജജരഗ', 280, 'നനരയ വിഷമത്തിലും സമത്തിൽ\nപുനരിഹ നം ജജരംഗ പുഷ്പിതാഗ്രാ'],
   ['അപരവക്ത്രം', 'Aparavaktram', 'നനരലഗ', 'നജജര', 284, 'നനരലഗമതൊറ്റയിൽ സമേ\nനമപരവക്ത്രമതാം ജജംരവം'],
 ].map(([ml, en, odd, even, verse, rule]) => ({ id: en.toLowerCase(), family: 'sa', ml, en, yati: [], verse, rule, pattern: spell(odd), even: spell(even) })));

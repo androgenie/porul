@@ -18,7 +18,7 @@ function hills(R, weights) {
       d += long ? `C${f(a + w * .1 + k)} ${f(valley - 16)} ${f(a + w * .2 + k)} ${f(top + 6)} ${f(a + w * .38 + k)} ${f(top)}S${f(a + w * .72 + k)} ${f(top + 26)} ${f(a + w + k)} ${f(valley)}`
         : `C${f(a + w * .3 + k)} ${f(valley)} ${f(a + w * .36 + k)} ${f(top)} ${f(a + w * .5 + k)} ${f(top)}S${f(a + w * .76 + k)} ${f(valley)} ${f(a + w + k)} ${f(valley)}`;
     });
-    return `<svg class="hills ${near ? 'near' : 'far'}" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="${d}L440 200Z"/></svg>`;
+    return `<svg class="hills ${near ? 'front' : 'back'}" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="${d}L440 200Z"/></svg>`;
   });
 }
 

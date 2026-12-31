@@ -1,6 +1,6 @@
 // Shloka pad: the four lines of a shloka, or couplets (ഈരടി), as many as wanted, read as they are written. The reading itself is verse.js; words come from the worker (slot.js).
 import { clean, mendSigns } from './text.js';
-import { leave, pullable } from './sheet.js';
+import { leave, pullable, aboveKeyboard } from './sheet.js';
 import { readShloka, patternOf, possible } from './verse.js';
 import { METRES, lengths } from './metres.js';
 import { metreList } from './metre-list.js';
@@ -72,14 +72,22 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
   const paired = x => x.lines.every((l, i) => !!l.units.length === !!x.lines[i ^ 1]?.units.length);
   /** Its name, or, when only half the lines fit, that it may be this one. */
   const named = x => { const w = L.english ? x.metre.en : x.metre.ml; return x.unsure ? L.perhaps(w) : w; };
+  /** After the second name was tapped: the way back to the name found by itself. Not for a metre picked from the list. */
+  const goBack = () => {
+    if (!state.chosen || !state.back) return null;
+    const x = readShloka(state.lines, { ...state, chosen: '', isWord, open: active });
+    if (!x.metre || x.metre === r.metre) return null;
+    return h('button', { type: 'button', class: 'near', onclick: () => { state.chosen = ''; state.back = false; refresh(); } }, x.unsure ? named(x) : L.maybe(L.english ? x.metre.en : x.metre.ml, 0));
+  };
   const drawBand = () => {
     const m = r.metre, done = r.lines.filter(l => l.units.length), bad = r.lines.findIndex(l => l.fit && !l.fit.ok && !l.fit.soFar);
     band.replaceChildren(...[
       h('div', { class: 'head' }, h('h1', {}, L.title), h('div', { class: 'tools' }, state.lines.some(x => x.trim()) && h('button', { type: 'button', class: 'link fresh', onclick: () => { openDraft(blank()); edit(0); } }, L.fresh), h('button', { type: 'button', class: 'link', onclick: draftSheet }, L.drafts))),
-      h('button', { type: 'button', class: 'metre', onclick: metreSheet }, h('strong', {}, m ? named(r) : L.none), icon('open')),
-      m ? h('p', {}, [m.len ? L.inCouplet(m.len, !!m.matras) : L.count(lengths(m)), m.yati.length && L.pause(m.yati)].filter(Boolean).join(', ')) : h('p', {}, L.noneTip),
-      r.near && h('button', { type: 'button', class: 'near', onclick: () => { state.chosen = r.near.m.id; refresh(); } }, L.maybe(L.english ? r.near.m.en : r.near.m.ml, r.near.wrong)),
-      ...(m ? strips(h, L, m) : []),
+      h('button', { type: 'button', class: 'metre', onclick: metreSheet }, h('strong', {}, m ? named(r) : r.unlisted ? L.unlisted : L.none), icon('open')),
+      m ? h('p', {}, [m.len ? L.inCouplet(m.len, !!m.matras) : L.count(lengths(m)), m.yati.length && L.pause(m.yati)].filter(Boolean).join(', ')) : r.unlisted ? h('p', { class: 'unlisted' }, h('span', {}, L.notHere(r.unlisted.how)), h('br'), [L.count(lengths(r.unlisted)), [r.unlisted.ganas, r.unlisted.evenGanas].filter(Boolean).map(L.ganas).join(' / ')].join(', ')) : h('p', {}, L.noneTip),
+      r.near && h('button', { type: 'button', class: 'near', onclick: () => { state.chosen = r.near.m.id; state.back = true; refresh(); } }, L.maybe(L.english ? r.near.m.en : r.near.m.ml, r.near.wrong)),
+      goBack(),
+      ...(m || r.unlisted ? strips(h, L, m || r.unlisted) : []),
       m && h('p', { class: 'verdict' + (bad >= 0 ? ' bad' : ''), role: 'status' }, bad >= 0 ? L.breakAt(bad, r.lines[bad].fit.at < 0 ? r.lines[bad].units.length - 1 : r.lines[bad].fit.at) : r.couplets ? done.every(l => l.fit.ok) && paired(r) ? L.allLines : '' : done.length === 4 && done.every(l => l.fit.ok) ? L.allFit : ''),
       (m || done.length > 0) && playRow,
     ].filter(x => x && (x.textContent || x.className !== 'verdict')));
@@ -170,7 +178,7 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     };
     finish();
     const d = sheet(L.paste, h('p', { class: 'quiet' }, L.pasteTip), box, told, which, done);
-    d.classList.add('tall'); box.focus({ preventScroll: true });
+    aboveKeyboard(d); box.focus({ preventScroll: true });
   };
   /** Several lines pasted at once. They fill the lines from here on; if those hold anything, a new draft is made and this one stays as it is. */
   const take = (ls, i) => {
@@ -234,12 +242,12 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     const count = {};
     for (const x of store.drafts().slice(0, 60)) { const y = readShloka(x.lines, { ...x, isWord }), m = !y.unsure && y.metre; if (m) count[m.id] = (count[m.id] || 0) + 1; }
     const used = METRES.filter(m => count[m.id]).sort((a, b) => count[b.id] - count[a.id]).slice(0, 4);
-    const d = sheet(L.pick, metreList({ h, L, strips, used, chosen: state.chosen, choose: id => { state.chosen = id; d.close(); refresh(); } }));
+    const d = sheet(L.pick, metreList({ h, L, strips, used, chosen: state.chosen, choose: id => { state.chosen = id; state.back = false; d.close(); refresh(); } }));
   };
   /** Metre, and what is still to do: unfinished, or the line that breaks. */
   const about = x => {
     const y = readShloka(x.lines, { ...x, isWord }), bad = y.lines.findIndex(l => l.fit && !l.fit.ok && !l.fit.soFar), open = y.lines.some(l => l.fit?.soFar) || (y.couplets ? !paired(y) : y.lines.some(l => !l.units.length));
-    return [y.metre && named(y), bad >= 0 ? L.faultIn(bad) : open ? L.unfinished : ''].filter(Boolean).join(', ');
+    return [y.metre ? named(y) : y.unlisted && L.unlisted, bad >= 0 ? L.faultIn(bad) : open ? L.unfinished : ''].filter(Boolean).join(', ');
   };
   const openDraft = x => { finish(); wiped = null; state = { ...blank(), ...structuredClone(x) }; refresh(); screen.scrollTo(0, 0); };
   const draftSheet = () => {

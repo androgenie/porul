@@ -41,6 +41,23 @@ An aksharam is guru if it has a long vowel, ഐ or ഔ, or ം or ഃ, or if a k
 - **Mattebhavikreeditam:** Verse 233 puts one guru before shardulavikreeditam, so a line begins – –. The Sanskrit books (സഭരനമയലഗ) begin ∪ ∪; both are accepted, the book's first
 - Eight aksharams alone may be the start of a longer line, so a longer metre that fits is named first
 
+- **സ്തിമിത** (verse 345, ത ഭ യ ജ ല ല) and **അതിസ്തിമിത** (346): the metres of ഹരിനാമകീർത്തനം, says footnote 29. They stand among the Malayalam metres, but have fixed ganas and four lines, so they are checked as Sanskrit ones, as is **സമ്പുടിതം** (343). The last aksharam may be either, as in the book's own example
+- **ഉപജാതി** also for lines of വംശസ്ഥം and ഇന്ദ്രവംശ together (verse 54)
+- **സുമംഗല** (verse 101): the line of the definition goes ജ ത ജ ര, but the ganas it names, those given on page 80 and both lines quoted there are ജ ഭ ജ ര, so that is used (Libin, 31 Dec 2026)
+- **മൃഗേന്ദ്രമുഖം** (ന ജ ജ ര ഗ), the metre of ആത്മോപദേശശതകം, is not in Vrittamanjari. The definition is Gangadasa's, from Chandomanjari, seen as a quotation on a website, not in print (Libin agreed, 31 Dec 2026)
+- **അതിസമ്മത** (verse 344) is the same as മണികാഞ്ചി in its usual rhythm (footnote 28), and is called മണികാഞ്ചി
+- Left out: സമാനിക, നാരാചിക, കബരി and വിതാനം, which also fit the rule of anushtup; വൃത്തം (230), whose name would be read as the word; the rest of the book's 264, hardly used
+
+### Lines of one rhythm (Session 3A, 31 Dec 2026)
+A Malayalam metre asks for little more than the count, so it fits nearly any shloka of 11, 12 or 14 aksharams. Rule (Libin): a metre may not claim a verse in a metre that Porul does not have; at most "ആകാം", when it is very close.
+- **Three lines or more with the same laghus and gurus** (of four, one may slip), or lines 1, 3 and 2, 4: a Sanskrit metre. A Malayalam metre is then offered only as "ആകാം", and only when very close: at most one laghu a line is sung long, or, in തരംഗിണി, the matras fall into fours. മിശ്രകാകളി is never close, since it takes almost anything. Otherwise no name: സംസ്കൃതവൃത്തമാകാം, with the ganas
+- **Only two lines, and alike:** "ആകാം" until more lines come. About 3 of 100 real couplets are so, among them രണ്ടു നാലു ദിനംകൊണ്ടൊരുത്തനെ
+- **A Sanskrit metre that every line breaks** is treated in the same way: one aksharam wrong in each line gives "ആകാം", more gives no name
+- **Not doubted:** a Malayalam metre in its own usual rhythm (`tune`), and a metre picked by hand
+- മത്തേഭം printed in half lines (14 and 8 aksharams) is not called സ്തിമിത
+
+Measured with the book's 212 patterns of eight aksharams or more that Porul did not have: 100 were given another name with no doubt, now 5. Four of these fit the rule of anushtup, one (രമണം, 133) is the usual rhythm of തരംഗിണി. In about 740 Malayalam couplets from a copy of Malayalam Wikisource, no right name was lost; 21 get "ആകാം" when read alone.
+
 ### Malayalam metres (`couplet.js`, Session 2, 25 Dec 2026)
 Source: Vrittamanjari, ഭാഷാവൃത്തപ്രകരണം, verses 322 to 349. They go in couplets (ഈരടി); a poem has as many as the poet likes (rule 2).
 - **Aksharams are counted, not matras.** A laghu may be sung long (rule 5), so a line with few matras is not wrong. It gets a gold mark, the curve with a bar under it. Only the number of aksharams can be wrong, and a guru among the five laghus of കളകാഞ്ചി and മണികാഞ്ചി

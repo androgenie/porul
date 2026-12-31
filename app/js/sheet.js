@@ -2,6 +2,14 @@
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slide = (d, from, to, ms, easing) => d.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], { duration: still() ? 0 : ms, easing, fill: 'forwards' });
 
+/** Keeps a sheet above the keyboard on phones that lay the keyboard over the page. Where the page itself gets shorter, nothing is left to do. */
+export function aboveKeyboard(d) {
+  const v = window.visualViewport; if (!v) return d;
+  const fit = () => { const up = Math.max(0, innerHeight - v.height - v.offsetTop), on = up > 60 && v.scale < 1.05; d.style.bottom = on ? up + 'px' : ''; d.style.maxHeight = on ? v.height - 12 + 'px' : ''; };
+  v.addEventListener('resize', fit); v.addEventListener('scroll', fit); fit();
+  d.addEventListener('close', () => { v.removeEventListener('resize', fit); v.removeEventListener('scroll', fit); });
+  return d;
+}
 /** Slides the sheet away, then closes it. */
 export function leave(d, from = 0) {
   if (d.leaving) return;

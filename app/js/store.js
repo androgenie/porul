@@ -33,7 +33,7 @@ export function keepDraft(d) {
   if (!written(d)) { if (d.id) removeDraft(d.id); set('draft', ''); return; }
   d.id ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   set('draft', d.id);
-  const { id, lines, marks, chosen } = d, now = { id, lines, marks, chosen };
+  const { id, lines, marks, chosen } = d, now = { id, lines, marks, chosen, ...(chosen && d.back && { back: true }) };
   if (JSON.stringify(drafts().find(x => x.id === id)) !== JSON.stringify(now)) putDraft(now);
 }
 export const lastDraft = () => drafts().find(x => x.id === get('draft', '')) || null;

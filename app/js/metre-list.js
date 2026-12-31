@@ -25,7 +25,7 @@ export function metreList({ h, L, strips, used, chosen, choose }) {
     }));
     return row;
   };
-  const about = m => h('div', { class: 'about-metre' }, strips(h, L, m), m.tune && h('small', {}, L.usual), m.example && h('p', { class: 'example', lang: 'ml' }, m.example.join('\n')), h('p', { lang: 'ml' }, m.rule), h('button', { type: 'button', class: 'button', onclick: () => choose(m.id) }, L.choose));
+  const about = m => h('div', { class: 'about-metre' }, strips(h, L, m), m.tune && h('small', {}, L.usual), m.example && h('p', { class: 'example', lang: 'ml' }, m.example.join('\n')), h('p', { lang: 'ml' }, m.rule), m.from && h('small', { lang: 'ml' }, m.from), h('button', { type: 'button', class: 'button', onclick: () => choose(m.id) }, L.choose));
   const draw = () => {
     open = '';
     const all = METRES.filter(m => typed.trim() ? named(m, typed) : m.family === family), groups = [...new Set(all.map(lengths))].sort((a, b) => /മാ/.test(a) - /മാ/.test(b) || parseInt(a) - parseInt(b) || a.length - b.length || (a < b ? -1 : 1)), label = n => n.replace('മാ', L.matras);

@@ -4,6 +4,8 @@ const ORD = 'ഒന്നാം രണ്ടാം മൂന്നാം നാ�
 const nth = k => ORD[k] || `${k + 1}-ാം`;
 /** കേക -> കേകയുമാകാം, വസന്തതിലകം -> വസന്തതിലകവുമാകാം: this too is possible. */
 const too = w => w.endsWith('ം') ? w.slice(0, -1) + 'വുമാകാം' : w.endsWith('്') ? w.slice(0, -1) + 'ുമാകാം' : w + 'യുമാകാം';
+/** കേക -> കേകയാകാം, വസന്തതിലകം -> വസന്തതിലകമാകാം */
+const may = w => w.endsWith('ം') ? w.slice(0, -1) + 'മാകാം' : w.endsWith('്') ? w.slice(0, -1) + 'ാകാം' : w + 'യാകാം';
 const ML = {
   pad: {
     tab: 'എഴുത്ത്', title: 'ശ്ലോകം/ഈരടി', drafts: 'കരടുകൾ', copy: 'പകർത്തുക', fresh: 'പുതിയത്', close: 'അടയ്ക്കുക', done: 'ശരി', line: k => `${nth(k)} വരി`,
@@ -18,7 +20,7 @@ const ML = {
     paste: 'ശ്ലോകം/ഈരടി ഒട്ടിക്കുക', pasteTip: 'മുഴുവൻ ഇവിടെ ഒട്ടിക്കുക. വരി തിരിഞ്ഞിട്ടില്ലെങ്കിൽ വൃത്തം നോക്കി തിരിക്കും.', divided: n => n === 4 ? 'വൃത്തം നോക്കി നാലു വരിയാക്കി.' : 'വൃത്തം നോക്കി വരികൾ തിരിച്ചു.', noHeading: 'ആദ്യത്തെ വരി തലക്കെട്ടാണെന്നു കരുതി ഒഴിവാക്കി.', firstOnly: 'ആദ്യത്തെ ശ്ലോകം മാത്രം എടുത്തു.', nothing: 'മലയാളത്തിലുള്ള ശ്ലോകമോ ഈരടിയോ ഒട്ടിക്കുക.',
     which: 'ഇതു ശ്ലോകമാണോ ഈരടിയാണോ എന്നു തിരിച്ചറിയാനായില്ല. ഏതാണ്?', kinds: { shloka: 'ശ്ലോകം', couplets: 'ഈരടി' }, moreCouplet: '+ ഈരടി കൂടി',
     inCouplet: (len, matras) => `ഈരടിയിൽ ${len} ${matras ? 'മാത്ര' : 'അക്ഷരം'}`, inLines: 'ഈരടിയിലെ രണ്ടു വരികളിലുള്ള അക്ഷരം', matras: 'മാത്ര', usual: 'പതിവുള്ള താളം. ലഘുഗുരുക്കൾ മാറാം.',
-    perhaps: name => name.replace(/ \(.*/, '') + 'യാകാം', clearLine: 'ഈ വരി മായ്ക്കുക', lineCleared: 'വരി മായ്ച്ചു',
+    perhaps: name => may(name.replace(/ \(.*/, '')), unlisted: 'സംസ്കൃതവൃത്തമാകാം', notHere: how => ({ all: 'എല്ലാ വരിക്കും ഒരേ താളമാണ്.', most: 'മിക്ക വരികൾക്കും ഒരേ താളമാണ്.', turn: 'ഒന്നിടവിട്ട വരികൾക്ക് ഒരേ താളമാണ്.' })[how] + ' ഈ വൃത്തം പൊരുളിലില്ല.', ganas: a => `ഗണം ${a.join(' ')}`, clearLine: 'ഈ വരി മായ്ക്കുക', lineCleared: 'വരി മായ്ച്ചു',
     maybe: (name, wrong) => too(name.replace(/ \(.*/, '')) + (wrong ? `, ${wrong} അക്ഷരം തെറ്റുന്നു` : ''), allLines: 'എല്ലാ വരിയും ചേരുന്നു', sungLong: 'എഴുതുന്നത് ലഘു, പാടുമ്പോൾ നീട്ടും', sing: 'പാടുമ്പോൾ നീട്ടും',
     lessMatras: n => `${n} മാത്ര കൂടി വേണം`, extraMatras: n => `${n} മാത്ര കൂടുതലാണ്`, notGana: 'ഇവിടെ അഞ്ചു മാത്രയുള്ള ഗണം ഒക്കുന്നില്ല.', everyCouplet: 'എല്ലാ ഈരടിയിലും', someCouplets: n => n === 1 ? 'ഒരു ഈരടിയിൽ' : `${n} ഈരടിയിൽ`,
     threeLong: 'മൂന്നും ഗുരുവായ ഗണമുണ്ട്. പാടുമ്പോൾ അതിൽ ഒന്നു കുറുക്കും.', beginAlike: 'കേകയിൽ രണ്ടു വരിയും ഒരുപോലെ തുടങ്ങണമെന്ന് വൃത്തമഞ്ജരി: രണ്ടും ഗുരുവിൽ, അല്ലെങ്കിൽ രണ്ടും ലഘുവിൽ.',
@@ -85,7 +87,7 @@ const EN = {
     paste: 'Paste a shloka or eeradi', pasteTip: 'Paste all of it here. If the lines are not divided, the metre is used to divide them.', divided: n => n === 4 ? 'Divided into four lines by its metre.' : 'Divided into lines by its metre.', noHeading: 'The first line looked like a heading and was left out.', firstOnly: 'Only the first shloka was taken.', nothing: 'Paste a shloka or eeradi in Malayalam.',
     which: 'It is not clear whether this is a shloka or eeradi. Which is it?', kinds: { shloka: 'Shloka', couplets: 'Eeradi' }, moreCouplet: '+ One more eeradi',
     inCouplet: (len, matras) => `${len} ${matras ? 'matras' : 'aksharams'} in a couplet`, inLines: 'Aksharams in the two lines of a couplet', matras: 'matras', usual: 'The usual rhythm. Laghu and guru may vary.',
-    perhaps: name => `Perhaps ${name}`, clearLine: 'Clear this line', lineCleared: 'Line cleared',
+    perhaps: name => `Perhaps ${name}`, unlisted: 'Perhaps a Sanskrit metre', notHere: how => ({ all: 'All lines have the same rhythm.', most: 'Most lines have the same rhythm.', turn: 'Every other line has the same rhythm.' })[how] + ' Porul does not have this metre.', ganas: a => `Ganas ${a.join(' ')}`, clearLine: 'Clear this line', lineCleared: 'Line cleared',
     maybe: (name, wrong) => `May also be ${name}` + (wrong ? `, with ${wrong} ${wrong === 1 ? 'aksharam' : 'aksharams'} wrong` : ''), allLines: 'All lines fit', sungLong: 'Written laghu, sung long', sing: 'Sung long',
     lessMatras: n => `${n} more ${n === 1 ? 'matra' : 'matras'} needed`, extraMatras: n => `${n} ${n === 1 ? 'matra' : 'matras'} too many`, notGana: 'No gana of five matras can be made here.', everyCouplet: 'in every couplet', someCouplets: n => `in ${n} ${n === 1 ? 'couplet' : 'couplets'}`,
     threeLong: 'One gana has three gurus. One of them is sung short.', beginAlike: 'Vrittamanjari asks that both lines of a keka begin alike: both with a guru, or both with a laghu.',

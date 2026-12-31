@@ -1,7 +1,7 @@
 // Puts pasted verse into its lines: a shloka into four, couplets (ഈരടി) into as many as there are. Line breaks are used where they are there; otherwise the metre says where a line ends, also inside a word.
 import { clean, mendSigns } from './text.js';
 import { readLine, readShloka, patternOf } from './verse.js';
-import { SANSKRIT, COUPLETS, UPAJATI } from './metres.js';
+import { SANSKRIT, COUPLETS } from './metres.js';
 
 const MAL = /[\u0d05-\u0d7f]/, WORD = /[\u0d00-\u0d7f]+/g;
 /** The written lines: blank lines and lines without Malayalam (verse numbers) go; / | । ॥ end a line too. */
@@ -26,7 +26,7 @@ function cuts(units, breaks) {
     const most = m.loose ? 1.5 : 4, sets = [0, 1, 2, 3].map(i => m.choices?.[i % 2] || [patternOf(m, i)]);
     const sum = sets.reduce((t, s) => t + s[0].length, 0);
     if (Math.abs(units.length - sum) > 2) continue;
-    let ways = [{ at: 0, sum: m === UPAJATI ? .01 : 0, cuts: [] }];
+    let ways = [{ at: 0, sum: m.mixed ? .01 : 0, cuts: [] }];
     for (let i = 0; i < 4; i++) {
       const next = new Map();
       for (const w of ways) for (const d of [0, -1, 1]) {
@@ -157,5 +157,5 @@ function place(text, { isWord, again = false, as = '' } = {}) {
     const c = couplets(all, isWord); if (c) return { lines: c, more: c.length < n };
   }
   // two shlokas of two long lines each; or lines broken by a narrow page
-  return split(all.slice(0, 2)) || n > 4 && split(all, false) || long() || (n > 4 ? { which: true } : { lines: four });
+  return split(all.slice(0, 2)) || n > 4 && split(all, false) || readShloka(four, o).unlisted && { lines: four, more: n > 4 } || long() || (n > 4 ? { which: true } : { lines: four });
 }

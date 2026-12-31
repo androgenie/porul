@@ -56,8 +56,8 @@ ul{list-style:none}
 .sky-box{position:relative;background:var(--sky);color:#EAF4EC;overflow:hidden;padding-top:env(safe-area-inset-top)}
 .sky{--gap:min(158px,18vh);position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + var(--gap) + 150px);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .hills{position:absolute;left:0;bottom:44px;width:100%;height:190px}
-.hills.far{fill:#EAF4EC;opacity:.055}.hills.near{fill:#0A2F23;opacity:.32}
-.mist .hills.far{fill:#0A2F23;opacity:.38}.mist .hills.near{opacity:.6}.mist .hills{-webkit-mask-image:linear-gradient(#000 74%,transparent 98%);mask-image:linear-gradient(#000 74%,transparent 98%)}.sun .hills.far{fill:#FFE896;opacity:.1}.rain .hills.far{opacity:.044}.rain .hills.near{opacity:.256}
+.hills.back{fill:#EAF4EC;opacity:.055}.hills.front{fill:#0A2F23;opacity:.32}
+.mist .hills.back{fill:#0A2F23;opacity:.38}.mist .hills.front{opacity:.6}.mist .hills{-webkit-mask-image:linear-gradient(#000 74%,transparent 98%);mask-image:linear-gradient(#000 74%,transparent 98%)}.sun .hills.back{fill:#FFE896;opacity:.1}.rain .hills.back{opacity:.044}.rain .hills.front{opacity:.256}
 .sky-box .page{position:relative;padding-bottom:26px}
 .sky-box h1{font:var(--word-weight) 1.75rem/1.4 var(--word);padding:20px 0 0}
 .today{display:block;text-decoration:none;margin-top:min(158px,18vh)}
@@ -288,7 +288,6 @@ textarea{width:100%;min-height:104px;margin:10px 0;padding:12px 14px;border:2px 
 .whole{margin:12px 0 0;border-color:var(--ring);background:var(--field);color:var(--field-ink);outline:0;min-height:0}
 .whole:focus-visible{outline:3px solid var(--num);outline-offset:0;border-radius:14px}
 .told{padding-top:10px;line-height:1.55;color:var(--fault)}
-.sheet.tall{height:88%}
 .metres .by-name{height:54px;margin-top:8px;padding:6px 18px 0;border-radius:24px 24px 24px 8px;font-size:max(16px,1.125rem)}
 .metres .nums{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -20px 0;padding:3px 20px}
 .metres .nums button,.metres .tabs button{flex:none;min-width:44px;min-height:44px;padding:4px 10px 0;text-align:center;white-space:nowrap;border-radius:14px 14px 14px 5px;color:var(--soft)}

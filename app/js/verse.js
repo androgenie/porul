@@ -3,7 +3,7 @@
 import { clean, mendSigns, aksharas, parts, joined, isKoottaksharam } from './text.js';
 import { SANSKRIT_FINALS } from './sanskrit-finals.js';
 import { isJoin } from './metre.js';
-import { SANSKRIT, UPAJATI, SHORT_ANYWHERE, metre } from './metres.js';
+import { SANSKRIT, GANA, SHORT_ANYWHERE, metre } from './metres.js';
 import { againstCouplet, recogniseCouplets, mixed } from './couplet.js';
 
 const LONG_SIGN = /[ാീൂേൈോൌൗൄ]/, LONG_LETTER = /[ആഈഊഏഐഓഔൠ]/;
@@ -98,7 +98,7 @@ const cost = r => r.ok ? 0 : r.soFar ? 0.5 : r.missing ? 3 + Math.min(4, Math.ab
 
 /** The Sanskrit metres, closest first: { m, fit: lines that fit, sum, r: each line against it }. */
 function rank(lines) {
-  return SANSKRIT.filter(m => m !== UPAJATI).concat(UPAJATI).map(m => {
+  return SANSKRIT.filter(m => !m.mixed).concat(SANSKRIT.filter(m => m.mixed)).map(m => {
     const r = lines.map(([l, i]) => against(l, m, i));
     return { m, r, fit: r.filter(x => x.ok).length, sum: r.reduce((t, x) => t + cost(x), m.loose ? .6 : 0) };      // eight aksharams may be the start of a longer line
   }).sort((a, b) => a.sum - b.sum || b.fit - a.fit);
@@ -111,7 +111,8 @@ const CLOSE = (m, wrong, n) => !m.loose && wrong / n <= (m.id === 'sragvini' ? .
  * The metre of these lines: { m, near: { m, wrong } | null, own, unsure }. unsure: no more than half the lines fit it. near is another that is close, with the aksharams that would then be wrong.
  * Sanskrit first where every line fits as written, or nearly; Malayalam metres fit so many lines that they come after. open: the line being written.
  */
-export function recognise(lines, open = -1) {
+export const recognise = (lines, open = -1) => doubt(lines, open, firstName(lines, open));
+function firstName(lines, open) {
   const some = lines.map((l, i) => [l, i]).filter(([l]) => l.units.length);
   if (!some.length) return { m: null, near: null, own: {} };
   const ranked = some.some(([l]) => l.units.length >= 8) ? rank(some) : [], x = ranked[0], n = some.length;
@@ -125,11 +126,51 @@ export function recognise(lines, open = -1) {
   // One couplet that a Malayalam metre fits without a mistake is in that metre, not in a Sanskrit one with slips (രണ്ടു നാലു ദിനംകൊണ്ടൊരുത്തനെ is പാന, though near രഥോദ്ധത). From the third line on a shloka shows itself.
   const couplet = n === 2 && some[0][1] >> 1 === some[1][1] >> 1 && ml.fit + (some[1][1] === open && ml.fit < 2 ? .5 : 0) === 2;
   // A line with an aksharam too many or too few does not take the name away from a shloka in which more than half the lines fit exactly. ദോധകം and തോടകം are themselves a kind of തരംഗിണി, so all lines have to fit there.
-  const most = n > 2 && ranked.filter(y => y.fit > n / 2 && !y.m.loose && y.m.id !== 'sragvini').sort((a, b) => b.fit - a.fit || (a.m === UPAJATI) - (b.m === UPAJATI) || a.sum - b.sum)[0];
+  const most = n > 2 && ranked.filter(y => y.fit > n / 2 && !y.m.loose && y.m.id !== 'sragvini').sort((a, b) => b.fit - a.fit || !!a.m.mixed - !!b.m.mixed || a.sum - b.sum)[0];
   if (most && !(ml.all && ml.m.id === 'tarangini' && byFours(most.m))) return { m: most.m, ...none };
   if (!couplet && sa && !sa.m.loose && sa.m.id !== 'sragvini' && whole(sa) && wrong(sa) / n <= 1) return { m: sa.m, near: ml.all ? { m: ml.m, wrong: 0 } : null, own: {} };
   const by = ranked.filter(y => whole(y) && CLOSE(y.m, wrong(y), n)).sort((a, b) => wrong(a) - wrong(b))[0];
   return { m: ml.m, near: by ? { m: by.m, wrong: wrong(by) } : ml.second ? { m: ml.second, wrong: 0 } : null, own: ml.own, unsure: ml.unsure };
+}
+
+
+// ---------------------------------------------------------------- A metre that is not in the list
+// Malayalam metres ask for little more than the count, so nearly any shloka of 11, 12 or 14 aksharams fits one. But the four lines of a shloka have one rhythm, and lines of a Malayalam poem hardly ever do.
+// So a metre may not claim lines that are alike when it is not their own; at most it is offered as "perhaps", when it is very close (Libin, 29 and 31 Dec 2026).
+const alike = (a, b) => a.length === b.length && a.every((u, k) => k === a.length - 1 || u.w === 'E' || b[k].w === 'E' || u.w === b[k].w);
+/** Finished lines of one rhythm: { four: three lines or more (of four, one may slip); otherwise the only two, how: 'all', 'most' or 'turn' (1, 3 and 2, 4), lines }, or null. */
+function sameRhythm(done) {
+  const n = done.length; if (n < 2) return null;
+  const best = done.map(([l]) => done.filter(([x]) => alike(l.units, x.units))).sort((a, b) => b.length - a.length)[0];
+  if (best.length >= (n > 3 ? n * .75 : n)) return { four: n > 2, how: best.length === n ? 'all' : 'most', lines: best };
+  const turn = o => { const s = done.filter(([, i]) => i % 2 === o); return s.length > 1 && s.every(([x]) => alike(x.units, s[0][0].units)); };
+  return n > 3 && turn(0) && turn(1) ? { four: true, how: 'turn', lines: done } : null;
+}
+/** The rhythm of these lines, and its ganas by name. Where one line leaves a weight open, another may settle it. */
+function rhythm(lines) {
+  const pattern = lines[0].units.map((u, k) => k === lines[0].units.length - 1 ? lines.some(l => l.units[k].w !== 'L') ? 'G' : 'L' : lines.map(l => l.units[k]).find(x => x.w !== 'E')?.w || u.by).join('');
+  return { pattern, ganas: pattern.match(/...|./g).flatMap(g => Object.keys(GANA).find(k => GANA[k] === g) || [...g].map(w => w === 'G' ? 'ഗ' : 'ല')) };
+}
+/** മത്തേഭം is often printed in half lines, 14 and 8 aksharams, and the first half is a line of സ്തിമിത. */
+const halfLines = (lines, m) => { const u = [0, 1].map(k => lines.filter((_, i) => i % 2 === k)), pairs = u[1].map((l, k) => [u[0][k], l]).filter(([a, b]) => a?.units.length === 14 && b.units.length === 8); return pairs.length > 0 && u[1].every(l => !l.units.length || l.units.length === 8) && pairs.every(([a, b]) => against({ units: [...a.units, ...b.units] }, m).wrong <= 1); };
+function doubt(lines, open, x) {
+  if (x.m?.id === 'stimita' && halfLines(lines, metre('mattebham'))) return { m: metre('mattebham'), near: null, own: {} };
+  const same = sameRhythm(lines.map((l, i) => [l, i]).filter(([l, i]) => l.units.length && i !== open)), m = x.m; if (!same) return x;
+  const { four, how } = same, none = () => {
+    const [a, b] = how === 'turn' ? [0, 1].map(o => rhythm(same.lines.filter(([, i]) => i % 2 === o).map(([l]) => l))) : [rhythm(same.lines.map(([l]) => l))];
+    return { m: null, near: null, own: {}, unlisted: { how, yati: [], pattern: a.pattern, ganas: a.ganas, ...(b && { even: b.pattern, evenGanas: b.ganas }) } };
+  };
+  if (!m) return four && same.lines.every(([l]) => l.units.length > 5) ? none() : x;
+  const r = same.lines.map(([l, i]) => against(l, m, i));
+  if (m.family === 'ml') {
+    const usual = i => [...(m.tune[i % 2] || m.tune[0]).replace(/[ |]/g, '')].map(w => ({ w }));
+    if (same.lines.every(([l, i]) => alike(l.units, usual(i)))) return x;                                            // its own usual rhythm
+    if (!four) return { ...x, unsure: true };
+    const close = m.id !== 'mishrakakali' && r.every(z => z.ok && (m.matras ? z.fours : z.sung.length <= 1));          // very close: hardly anything has to be sung long, or the matras fall into fours
+    return close ? { ...x, unsure: true } : none();
+  }
+  if (r.some(z => z.ok)) return x;
+  return four && (m.loose || r.some(z => z.missing || z.wrong > 1)) ? none() : { ...x, unsure: true };                  // every line breaks it
 }
 
 /** Second aksharam of each line. A prasam is reported when at least three lines share it (or both, when only two are written). */
@@ -163,5 +204,5 @@ export function readShloka(lines, { marks = {}, chosen = '', isWord, open = -1 }
     if (couplets && i % 2 && l.metre.id === 'keka' && l.fit?.ok && read[i - 1].units.length && read[i - 1].units[0].shown !== l.units[0].shown) l.fit.remark = 'beginAlike';
   });
   const p = couplets ? prasamInCouplets(read) : prasam(read);
-  return { lines: read, metre: m, near: x.near, unsure: !!x.unsure, couplets, prasam: p && { bases: read.map(() => p.base), ...p }, brokenHalf: read[1]?.carried || false };
+  return { lines: read, metre: m, near: x.near, unsure: !!x.unsure, unlisted: x.unlisted || null, couplets, prasam: p && { bases: read.map(() => p.base), ...p }, brokenHalf: read[1]?.carried || false };
 }
