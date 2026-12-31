@@ -10,7 +10,7 @@ A Malayalam dictionary for phone and web that works offline and can find words b
 
 - **Three dictionaries at once:** Sabdatharavali, Datuk and E.K. Kurup, each kept separate and credited. Search in Malayalam, Manglish or English
 - **Word finder:** by aksharam, prasam, laghu and guru, ending or synonym
-- **Writing pad:** names the vrittam of a shloka or eeradi as it is written, and shows where a line breaks
+- **Writing pad:** names the vrittam of a shloka or eeradi as it is written, shows the aksharam where a line breaks it, and suggests words that fit there. It also finds the prasam: ദ്വിതീയാക്ഷരപ്രാസം now, more to come
 - **Works without internet,** and saved words and drafts stay on the device
 
 Made by Libin Thathappilly with Claude. The vrittam engine is our own work; its definitions follow A. R. Rajaraja Varma's Vrittamanjari.
