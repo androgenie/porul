@@ -2,7 +2,7 @@
 
 A Malayalam dictionary for phone and web that works offline and can find words by their letters, sound and rhythm.
 
-It also has a writing pad for shlokas and eeradis. It names the vrittam, shows where a line breaks it, suggests words that fit there, and finds the prasam (ദ്വിതീയാക്ഷരപ്രാസം now, more to come).
+It also has a writing pad for shlokas and eeradis. It names the vrittam, shows where a line breaks it, suggests words that fit there, and finds the prasams: ദ്വിതീയാക്ഷരപ്രാസം, അഷ്ടപ്രാസം, ദ്വാദശപ്രാസം, ഷോഡശപ്രാസം and അന്ത്യപ്രാസം.
 
 **Open it:** https://porul.libinthathappilly.com
 
@@ -12,7 +12,7 @@ It also has a writing pad for shlokas and eeradis. It names the vrittam, shows w
 
 - **Three dictionaries at once:** Sabdatharavali, Datuk and E.K. Kurup, each kept separate and credited. Search in Malayalam, Manglish or English
 - **Word finder:** by aksharam, prasam, laghu and guru, ending or synonym
-- **Writing pad:** the vrittam and prasam appear as you write, and the aksharam that breaks the vrittam is marked, with words that fit in its place
+- **Writing pad:** the vrittam and prasam appear as you write, and the aksharam that breaks the vrittam is marked, with words that fit in its place. Keep the letters you want and change the rest. A missing or extra aksharam is told as such, with the place where it can be put right, if there is one
 - **Works without internet,** and saved words and drafts stay on the device
 
 Made by Libin Thathappilly with Claude. The vrittam engine is our own work; its definitions follow A. R. Rajaraja Varma's Vrittamanjari.

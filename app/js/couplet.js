@@ -75,12 +75,15 @@ function byCount(u, m, i, out) {
   return out;
 }
 
-/** How one line stands against a Malayalam metre. The same answer as against() in verse.js, and: sung, aksharams sung long though written short; ganas, their lengths; fault and moreMatras, for metres counted by matras. */
+/** How one line stands against a Malayalam metre. The same answer as against() in verse.js, and: sung, aksharams sung long though written short; ganas, their lengths; clip, where ganas of three gurus begin; fault and moreMatras, for metres counted by matras. */
 export function againstCouplet(line, m, i) {
   const u = line.units, out = { pattern: '', ok: false, soFar: false, at: -1, want: '', missing: 0, wrong: 0, remark: '', sung: [], ganas: [], yati: m.yati };
   (m.matras ? byMatras : byCount)(u, m, i, out);
   out.inWord = out.yati.filter(y => u[y] && u[y - 1].word === u[y].word);
-  if (out.ok && ['kakali', 'kalakanchi', 'manikanchi', 'unakakali'].includes(m.id)) { const at = starts(out.ganas); if (out.ganas.some((g, x) => g === 3 && u.slice(at[x], at[x + 1]).every(z => said(z) === 'G'))) out.remark = 'threeLong'; }
+  if (out.ok && ['kakali', 'kalakanchi', 'manikanchi', 'unakakali'].includes(m.id)) {       // not മഞ്ജരി, where such a gana is allowed (verse 338)
+    const at = starts(out.ganas); out.clip = out.ganas.flatMap((g, x) => g === 3 && u.slice(at[x], at[x + 1]).every(z => said(z) === 'G') ? [at[x]] : []);
+    if (out.clip.length) out.remark = 'threeLong';
+  }
   return out;
 }
 

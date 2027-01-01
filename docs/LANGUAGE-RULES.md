@@ -96,6 +96,21 @@ Sabdatharavali writes samvruthokaram as ു് (അകിടു്), newer spell
 - Always the same: ർമ and ർമ്മ (കർമം, കർമ്മം); ംഗ and ങ്ഗ; ൽപ and ല്പ
 - Searching ർമ്മ or ംഗ finds only that sound
 
+## Too few or too many aksharams (`miscount` in `verse.js`, 1 Jan 2027, found by Libin)
+In a whole line the count comes first. One aksharam left out moves all the others, so guru and laghu look wrong where nothing is. Then only the count is told, and, where one aksharam more or less puts the whole line right, where: every place that would do, if they lie together and ask for the same weight. The line being written is short by nature, so there it is told only where one change puts two wrong places right. Words are offered only before the place. Naming the metre is not touched.
+Measured with one aksharam taken out of, or put into, lines 1 and 3 of correct shlokas: a guru or laghu is blamed in none of about 4,600 cases where the metre is still named (before: 209 of 235). The place told holds the aksharam that was taken out, or is next to it. In the metres counted by matras the message stays one about matras.
+
+## Prasam in a verse (`prasam.js`, prasam session, 31 Dec 2026)
+Source: Bhashabhushanam, ശബ്ദാലങ്കാരം, read through a reader that gives short quotations, not whole verses.
+- **What matches** (Libin). *Exact:* the consonants with the ർ, ം or chillu before them. *Close*, in lighter gold: ർ, ൽ or ൾ before it more or less (ക്ക, ൾക്ക); a last യ ര ല വ more or less (ന്ത, ന്ത്ര; ക, ക്യ), but ല്ല, യ്യ, വ്വ stay whole; the four stops of one varga (ത, ദ; മ്ഭ, മ്പ). After ർ a letter may be written once or twice, so ധർമ and ധർമ്മ both go with മ and with മ്മ. ല്ക്ക is ൽക്ക in another spelling, and so are ര്ണ and ള്ക്ക (not ര്യ, ല്യ, ല്വ, ല്ല, ള്ള). The book accepts related letters; the rest is our own rule
+- **Gold:** the ർ, ം or chillu counted with the letter has the same gold as the letter: ർണ, ൽക്ക (Libin, 1 Jan 2027). Line ends compare the last aksharam only
+- **ദ്വിതീയാക്ഷരപ്രാസം:** three lines or more, or the only two; or lines 1, 2 with one letter and 3, 4 with another (രണ്ടു വരി വീതം). Close letters alone are not enough where a line is left out, or in both halves. In couplets two by two
+- **അഷ്ടപ്രാസം, ദ്വാദശപ്രാസം, ഷോഡശപ്രാസം:** the book ties them to lines of two, three and four yatis. In the first lines of examples 198 to 201 the letter is the second aksharam of each yati part: 2, 14; 2, 9, 16; 2, 8, 14, 20. In a metre without a yati in our list: equal distances from the second. Three places in four must match (of eight: seven, with six it is only "ആകാം"). Before the fourth line "ആകാം", from two lines on. In couplets, four lines together, and only when sure
+- **അന്ത്യപ്രാസം:** the whole last aksharam, vowel and all. The book's examples have it in all four lines or two by two. We take three lines, both halves, one half alone, lines 2 and 4, or 1, 3 and 2, 4 together; not 1 and 3 alone (Libin, 1 Jan 2027). By chance each of one half, and lines 2 and 4, comes in about 0.5% of four lines from different works. The line being written is not looked at before it is whole
+- **Measured** (a copy of Malayalam Wikisource, 88 shlokas and 626 couplets): second aksharam in 48 and 291; line ends in 3 and 47; അഷ്ടപ്രാസം in one shloka and perhaps one more. By chance, four random lines of one metre: അഷ്ടപ്രാസം and the like about 0.04%
+
+**A guru sung short:** in കാകളി, കളകാഞ്ചി, മണികാഞ്ചി and ഊനകാകളി, the middle one of a gana of three gurus (Vrittamanjari, page 77, ഇരാവാനും sung ഇരാവനും). If one of the three may be laghu, that one is read as laghu and nothing is marked. Not in മഞ്ജരി, which may have such ganas (verse 338). താളം കാണുക plays it short.
+
 ## Which words share a page (`engine.page`)
 | Pair | Result |
 |---|---|

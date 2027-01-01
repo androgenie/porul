@@ -1,6 +1,7 @@
 // Shloka pad: the four lines of a shloka, or couplets (ഈരടി), as many as wanted, read as they are written. The reading itself is verse.js; words come from the worker (slot.js).
 import { clean, mendSigns } from './text.js';
 import { leave, pullable, aboveKeyboard } from './sheet.js';
+import { written } from './prasam.js';
 import { readShloka, patternOf, possible } from './verse.js';
 import { METRES, lengths } from './metres.js';
 import { metreList } from './metre-list.js';
@@ -14,7 +15,7 @@ export const blank = () => ({ lines: ['', '', '', ''], marks: {}, chosen: '' });
 
 export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, hold = () => () => {} }, put, state = store.lastDraft() || blank()) {
   const L = T.pad, W = w => w === 'G' ? T.find.guru : T.find.laghu;
-  let active = -1, r, release = null, say = '', wiped = null;
+  let active = -1, r, release = null, say = '', wiped = null, picked = '';
   const pad = () => poem.closest('.pad');
   // Whether a part of a joined word is a word: asked of the worker once, then remembered.
   const known = new Map(), unknown = new Set();
@@ -25,9 +26,9 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     try { (await ask('known', list)).forEach((yes, n) => known.set(list[n], yes)); } catch { return; }
     if (poem.isConnected && list.some(k => known.get(k))) refresh(false);
   };
-  const band = h('div', { class: 'page' }), poem = h('div', { class: 'poem' }), foot = h('div', { class: 'choices foot' }), rhyme = h('p', { class: 'rhyme' }), note = h('p', { class: 'aside', role: 'status' });
+  const band = h('div', { class: 'page' }), poem = h('div', { class: 'poem' }), foot = h('div', { class: 'choices foot' }), rhyme = h('div', { class: 'rhyme' }), note = h('p', { class: 'aside', role: 'status' });
   const lost = h('p', { class: 'lost', role: 'alert', hidden: true }, L.notKept);
-  const key = h('p', { class: 'key' }, h('span', {}, h('i', { class: 'pause' }), L.yati), h('span', {}, h('i', { class: 'pause in' }), L.yatiInside), h('span', {}, h('span', { class: 'ak' }, h('i', { class: 'S' })), L.sungLong));
+  const key = h('p', { class: 'key' }, h('span', {}, h('i', { class: 'pause' }), L.yati), h('span', {}, h('i', { class: 'pause in' }), L.yatiInside), h('span', {}, h('span', { class: 'ak' }, h('i', { class: 'S' })), L.sungLong), h('span', {}, h('span', { class: 'ak' }, h('i', { class: 'C' })), L.sungShort), h('span', {}, h('i', { class: 'tone' }), L.paler));
   const beat = w => h('i', { class: w });
   const read = () => { r = readShloka(state.lines, { ...state, isWord, open: active }); learn(); };
 
@@ -55,7 +56,7 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     const beat = (w, k, n, more, yati = m?.yati) => ({ w, rest: (yati?.includes(k + 1) || k === n - 1 ? 1 : 0), on: more });
     for (const [l, i] of rows) {
       const marks = strips[i % 2] || strips[0] || [], cells = [...poem.children[i].querySelectorAll('.ak')], n = l.units.length;
-      l.units.forEach((u, k) => beats.push(beat(u.sung ? 'G' : l.fit?.ok && l.fit.pattern[k] !== '?' ? l.fit.pattern[k] : u.shown, k, n, () => {
+      l.units.forEach((u, k) => beats.push(beat(u.sung ? 'G' : u.clipped ? 'L' : l.fit?.ok && l.fit.pattern[k] !== '?' ? l.fit.pattern[k] : u.shown, k, n, () => {
         if (!poem.isConnected) return stop();
         if (!k) inView(poem.children[i]);
         light(cells[k], l.metre === m ? marks[k] : null);
@@ -88,28 +89,51 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
       r.near && h('button', { type: 'button', class: 'near', onclick: () => { state.chosen = r.near.m.id; state.back = true; refresh(); } }, L.maybe(L.english ? r.near.m.en : r.near.m.ml, r.near.wrong)),
       goBack(),
       ...(m || r.unlisted ? strips(h, L, m || r.unlisted) : []),
-      m && h('p', { class: 'verdict' + (bad >= 0 ? ' bad' : ''), role: 'status' }, bad >= 0 ? L.breakAt(bad, r.lines[bad].fit.at < 0 ? r.lines[bad].units.length - 1 : r.lines[bad].fit.at) : r.couplets ? done.every(l => l.fit.ok) && paired(r) ? L.allLines : '' : done.length === 4 && done.every(l => l.fit.ok) ? L.allFit : ''),
+      m && h('p', { class: 'verdict' + (bad >= 0 ? ' bad' : ''), role: 'status' }, bad >= 0 ? r.lines[bad].fit.count ? L.countAt(bad, r.lines[bad].fit.count) : L.breakAt(bad, r.lines[bad].fit.at < 0 ? r.lines[bad].units.length - 1 : r.lines[bad].fit.at) : r.couplets ? done.every(l => l.fit.ok) && paired(r) ? L.allLines : '' : done.length === 4 && done.every(l => l.fit.ok) ? L.allFit : ''),
       (m || done.length > 0) && playRow,
     ].filter(x => x && (x.textContent || x.className !== 'verdict')));
   };
 
   // ---------------------------------------------------------------- one line, read
+  /** Is this aksharam part of a prasam, of the one picked if there is one? 2 exact, 1 close. */
+  const goldAt = (i, k, ends = true) => Math.max(0, ...r.prasams.filter(p => (!picked || p.id === picked) && (ends || p.id !== 'end')).flatMap(p => p.cells.filter(c => c[0] === i && c[1] === k).map(c => c[2])));
+  /** The text of an aksharam. A ർ, ം or chillu at its end is counted with the prasam letter after it, and has its gold. */
+  const letters = (i, k) => {
+    const t = r.lines[i].units[k].text, v = /[ർൽൾൻൺം]$/.test(t) ? goldAt(i, k + 1, false) : 0;
+    return v ? [t.slice(0, -1), h('span', { class: v > 1 ? 'lead' : 'lead soft' }, t.slice(-1))] : t;
+  };
+  const whereOf = p => p.where === 'lines' ? L.endsIn(p.lines.flatMap((x, i) => x ? [i] : [])) : p.where ? L.endsAt[p.where] : p.n ? L.inLineTimes(p.n) : r.couplets ? p.all && paired(r) && !p.level.includes(0) ? L.everyCouplet : L.someCouplets(p.level.filter(Boolean).length / 2) : p.half ? L.halves : p.all ? r.lines.every(l => l.units.length) ? L.every : '' : L.but(p.lines.flatMap((x, i) => !x && r.lines[i].units.length > 1 ? [i] : []));
+  /** The prasams by name. One is a line of text; of several each is a button that leaves only its own letters in gold. */
+  const drawPrasams = () => {
+    const pale = key.lastChild; pale.hidden = !r.prasams.some(p => (!picked || p.id === picked) && p.cells.some(c => c[2] === 1)); key.hidden = [...key.children].every(x => x.hidden);
+    const list = r.prasams, name = p => p.perhaps ? L.perhaps(L.prasams[p.id]) : L.prasams[p.id], some = p => p.letters.slice(0, 3).map(written).join(', ') + (p.letters.length > 3 ? ' …' : '');
+    rhyme.hidden = !list.length; if (rhyme.hidden) return;
+    if (list.length === 1) { const p = list[0]; rhyme.replaceChildren(h('p', {}, name(p) + ': ', h('b', { lang: 'ml' }, some(p)), ' ', h('span', {}, whereOf(p)))); return; }
+    const one = list.find(p => p.id === picked);
+    rhyme.replaceChildren(h('div', { class: 'prasams' }, list.map(p => h('button', { type: 'button', 'aria-pressed': String(p === one), onclick: e => { e.stopPropagation(); picked = p === one ? '' : p.id; state.lines.forEach((_, i) => drawLine(i)); drawPrasams(); rhyme.querySelectorAll('button')[list.indexOf(p)].focus({ preventScroll: true }); } }, name(p) + ' ', h('b', { lang: 'ml' }, some(p))))), h('p', { role: 'status' }, one ? whereOf(one) : L.tapPrasam));
+  };
   const reading = i => {
     const { units, fit, metre: m } = r.lines[i], yati = fit?.yati || [], cuts = [0, ...yati.filter(y => y < units.length), units.length], live = i === active;
     const ganas = new Set(); if (fit?.ganas) fit.ganas.reduce((t, g) => { ganas.add(t + g); return t + g; }, 0);
     const cell = k => {
-      const u = units[k], bad = fit && k === fit.at, gold = k === 1 && r.prasam?.lines[i], says = u.sung ? L.sing : W(u.shown);
-      const kids = [h('b', { lang: 'ml' }, u.text), beat(u.sung ? 'S' : u.shown)], cls = 'ak' + (ganas.has(k) && !cuts.includes(k) ? ' gana' : '') + (u.first && k ? ' gap' : '') + (bad ? ' bad' : '') + (gold ? ' gold' : '') + (u.own ? ' own' : '');
+      const u = units[k], bad = fit && k === fit.at, gold = goldAt(i, k), says = u.sung ? L.sing : u.clipped ? L.clip : W(u.shown);
+      const kids = [h('b', { lang: 'ml' }, letters(i, k)), beat(u.sung ? 'S' : u.clipped ? 'C' : u.shown)], cls = 'ak' + (ganas.has(k) && !cuts.includes(k) ? ' gana' : '') + (u.first && k ? ' gap' : '') + (bad ? ' bad' : '') + (gold ? gold > 1 ? ' gold' : ' gold soft' : '') + (u.own ? ' own' : '');
       return live || bad ? h('button', { type: 'button', class: cls, 'aria-label': `${u.text}: ${says}`, onclick: e => { e.stopPropagation(); placeSheet(i, k); } }, kids) : h('span', { class: cls }, kids);
     };
     const rows = cuts.slice(1).map((to, n) => h('div', { class: 'seg' }, units.slice(cuts[n], to).map((_, x) => cell(cuts[n] + x)), yati.includes(to) && h('span', { class: 'pause' + (fit?.inWord.includes(to) ? ' in' : ''), 'aria-hidden': 'true' })));
     if (live && fit?.soFar) rows.push(h('div', { class: 'to-come', 'aria-hidden': 'true' }, [...possible(r.lines[i], m, i, units.length, fit.pattern.length).pattern].map((w, x) => h('i', { class: (w === '?' ? 'none' : w) + (x && yati.includes(units.length + x) ? ' rest-before' : '') }))));
     return rows;
   };
+  /** How many aksharams are missing or too many, and where one would put it right. */
+  const countSaid = i => {
+    const { units, fit: { count, gap, drop } } = r.lines[i];
+    return [count > 0 ? L.tooFew(count) : L.tooMany(-count), gap && L.putIn(gap.from, gap.to, W(gap.w)), drop && L.takeOut(drop.from, drop.to, W(drop.w), units[drop.from].text)].filter(Boolean).join(' ');
+  };
   const remarks = i => {
     const { units, fit, metre: m } = r.lines[i], out = [];
     if (!fit) return out;
-    if (fit.at >= 0 && fit.want) out.push(h('div', { class: 'fault' }, h('p', {}, m.loose ? L.anushtup(fit.at, i) : L.wrong(fit.at, units[fit.at].text, W(units[fit.at].shown), W(fit.want))), h('button', { type: 'button', class: 'button', onclick: e => { e.stopPropagation(); placeSheet(i, fit.at); } }, L.words)));
+    if (fit.count) out.push(h('div', { class: 'fault' }, h('p', {}, countSaid(i))));
+    else if (fit.at >= 0 && fit.want) out.push(h('div', { class: 'fault' }, h('p', {}, m.loose ? L.anushtup(fit.at, i) : L.wrong(fit.at, units[fit.at].text, W(units[fit.at].shown), W(fit.want))), h('button', { type: 'button', class: 'button', onclick: e => { e.stopPropagation(); placeSheet(i, fit.at); } }, L.words)));
     else if (fit.fault) out.push(h('div', { class: 'fault' }, h('p', {}, fit.fault === 'gana' ? L.notGana : L.extraMatras(fit.extra))));
     else if (fit.missing < 0) out.push(h('div', { class: 'fault' }, h('p', {}, L.extra(-fit.missing))));
     if (fit.soFar) out.push(h('div', { class: 'fault calm' }, h('p', {}, fit.moreMatras ? L.lessMatras(fit.moreMatras) : L.less(fit.missing)), h('button', { type: 'button', class: 'button', onclick: e => { e.stopPropagation(); nextSheet(i); } }, L.next)));
@@ -166,7 +190,7 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
   };
   const pasteSheet = () => {
     let again = false;
-    const box = h('textarea', { class: 'whole', rows: 5, lang: 'ml', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': L.paste }), told = h('p', { class: 'told', role: 'alert', hidden: true });
+    const box = h('textarea', { class: 'whole', rows: 4, lang: 'ml', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': L.paste }), told = h('p', { class: 'told', role: 'alert', hidden: true });
     const which = h('div', { class: 'choices which', hidden: true }, ['shloka', 'couplets'].map(as => h('button', { type: 'button', class: 'button', onclick: () => go(as) }, L.kinds[as])));
     const done = h('button', { type: 'button', class: 'button go', onclick: () => go() }, L.done);
     box.addEventListener('input', () => { which.hidden = true; done.hidden = false; });
@@ -178,7 +202,7 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     };
     finish();
     const d = sheet(L.paste, h('p', { class: 'quiet' }, L.pasteTip), box, told, which, done);
-    aboveKeyboard(d); box.focus({ preventScroll: true });
+    d.classList.add('high'); aboveKeyboard(d); box.focus({ preventScroll: true });
   };
   /** Several lines pasted at once. They fill the lines from here on; if those hold anything, a new draft is made and this one stays as it is. */
   const take = (ls, i) => {
@@ -213,11 +237,11 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
   const refresh = (all = true) => {
     quiet(); drawPlay();
     read(); store.keepDraft(state); lost.hidden = !store.refused; drawBand(); if (all) boxes();
+    if (!r.prasams.some(p => p.id === picked)) picked = '';
     state.lines.forEach((_, i) => drawLine(i));
     note.hidden = !say; note.textContent = say; const bare = !state.lines.some(x => x.trim()); whole.hidden = !bare; again.hidden = bare; more.hidden = !r.couplets;
-    { const [a, b, c] = key.children, some = f => r.lines.some(l => l.fit && f(l)); a.hidden = !r.metre?.yati.length && !some(l => l.fit.yati.length); b.hidden = !some(l => l.fit.inWord.length); c.hidden = !some(l => l.units.some(u => u.sung)); key.hidden = a.hidden && c.hidden; }
-    const p = r.prasam;
-    rhyme.hidden = !p; if (p && r.couplets) rhyme.replaceChildren(L.prasam + ': ', p.all && paired(r) ? L.everyCouplet : L.someCouplets(p.bases.filter(Boolean).length / 2)); else if (p) rhyme.replaceChildren(L.prasam + ': ', h('b', { lang: 'ml' }, p.base), ' ', h('span', {}, p.all && r.lines.every(l => l.units.length) ? L.every : p.all ? '' : L.but(p.lines.flatMap((x, i) => !x && r.lines[i].units.length > 1 ? [i] : []))));
+    { const [a, b, c, e] = key.children, some = f => r.lines.some(l => l.fit && f(l)); a.hidden = !r.metre?.yati.length && !some(l => l.fit.yati.length); b.hidden = !some(l => l.fit.inWord.length); c.hidden = !some(l => l.units.some(u => u.sung)); e.hidden = !some(l => l.units.some(u => u.clipped)); }
+    drawPrasams();
     fit();
   };
   /** Closes the line being written. Also: a tap outside it, Esc, or Enter in the last line. */
@@ -272,14 +296,15 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
   };
 
   /** The words for a place in a line: from and to are aksharams, "to" not included. */
-  const slotAt = (i, from, to) => {
+  const slotAt = (i, from, to, keep = null) => {
     const l = r.lines[i], u = l.units, p = l.fit?.pattern || patternOf(l.metre, i), base = r.prasam?.bases[i], before = u[from - 1];
     const need = l.metre.matras && !l.metre.ganaMatras && l.metre.matras[i % 2], most = need ? need - u.reduce((t, x, k) => t + (k >= from && k < to ? 0 : x.shown === 'G' ? 2 : 1), 0) : 0;
     return { ...possible(l, l.metre, i, from, to), most, after: u[to]?.base || '', end: to === p.length, light: !!before && before.shown === 'L' && before.why === 'short', inside: !!before && before.word === u[from]?.word,
-      prasam: base && from < 2 && to > 1 ? { base, at: 1 - from } : null };
+      keep, prasam: base && from < 2 && to > 1 && !(keep?.[1 - from] && r.prasam.level[i] < 2) ? { base, at: 1 - from } : null };      // a kept letter that is not the prasam may stay
   };
   let meaning = '';
-  const wordList = (slot, use) => {
+  /** again: what to offer after the list, and where nothing fits: { free: letters to let go, one by one, part: to look for a part of the word only } */
+  const wordList = (slot, use, again = {}) => {
     const out = h('div', { class: 'found' }), sign = h('div', { class: 'strip big', 'aria-hidden': 'true' }, [...slot.pattern].map(w => h('i', { class: w === '?' ? 'none' : w })));
     let turn = 0, limit = 40, wait;
     const draw = async () => {
@@ -289,23 +314,31 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
       clearTimeout(slow);
       if (mine !== turn) return;
       if (!x) return out.replaceChildren(h('p', { class: 'hint' }, T.openFailed));
-      if (!x.total) return out.replaceChildren(h('p', { class: 'hint', role: 'status' }, x.unknown ? T.find.unknown(meaning) : L.noWords));
+      const part = again.part && h('button', { type: 'button', class: 'link', onclick: again.part }, L.partOnly);
+      if (!x.total) {
+        out.replaceChildren(h('p', { class: 'hint', role: 'status' }, x.unknown ? T.find.unknown(meaning) : L.noWords), part || '');
+        if (x.unknown || !again.free?.length) return;
+        // one letter more that could change, the one with most words first
+        const more = (await Promise.all(again.free.map(async f => ({ ...f, n: (await words({ ...slot, ...f.slot, synonym: meaning, limit: 1 }).catch(() => null))?.total || 0 })))).filter(f => f.n).sort((p, q) => !q.text - !p.text || q.n - p.n);
+        if (mine === turn && more.length) out.firstChild.after(h('div', { class: 'free' }, more.slice(0, 3).map(f => h('button', { type: 'button', onclick: f.go }, (f.text ? L.free.bind(null, f.text) : L.vowelFree)(f.n.toLocaleString('en-IN'))))));
+        return;
+      }
       const rows = [];
       out.replaceChildren(h('p', { class: 'quiet', role: 'status' }, T.find.words(x.total.toLocaleString('en-IN'), x.total)), h('ul', {}, x.words.map(w => { const g = h('span', { lang: 'ml' }); rows.push([w, g]); return h('li', {}, h('button', { type: 'button', class: 'word', onclick: () => use(w) }, h('b', { lang: 'ml' }, w), g)); })),
-        x.total > x.words.length && h('button', { type: 'button', class: 'link', onclick: () => { limit += 100; draw(); } }, T.find.next((x.total - x.words.length).toLocaleString('en-IN'))) || '');
+        x.total > x.words.length && h('button', { type: 'button', class: 'link', onclick: () => { limit += 100; draw(); } }, T.find.next((x.total - x.words.length).toLocaleString('en-IN'))) || '', part || '');
       fillGlosses(rows);
     };
     const field = h('label', { class: 'field' }, h('span', {}, L.meaning), h('input', { type: 'text', lang: 'ml', autocomplete: 'off', spellcheck: 'false', value: meaning, placeholder: 'സൂര്യൻ, sun', oninput: e => { meaning = e.target.value.trim(); limit = 40; clearTimeout(wait); wait = setTimeout(draw, 200); } }));
     draw();
-    return [h('div', { class: 'need' }, sign, slot.prasam && h('span', { class: 'chip' }, L.keepPrasam(slot.prasam.base))), field, out];
+    return [h('div', { class: 'need' }, /[LG]/.test(slot.pattern) && sign, slot.prasam && h('span', { class: 'chip' }, L.keepPrasam(slot.prasam.base))), field, out];
   };
   const placeSheet = (i, k) => {
     const units = r.lines[i].units, u = units[k], id = `${i}:${k}`, from = units.findIndex(x => x.word === u.word), to = units.findLastIndex(x => x.word === u.word) + 1, auto = readShloka(state.lines, { chosen: state.chosen, isWord }).lines[i].units[k];
     const set = w => { if (w) state.marks[id] = { w, text: u.text }; else delete state.marks[id]; d.close(); refresh(); };
     const now = state.marks[id]?.w || '';
-    // the stretch to replace: the whole word, or in a long joined word the part around this aksharam
-    let a = from, b = to, first = -1;
-    if (to - from > 5) { a = Math.max(from, k - 1); b = Math.min(to, k + 3); }
+    // Which aksharams change; the others stay, and are the ones marked (Libin, 1 Jan 2027). A short word is looked for whole. In a long one, often several words joined, only the part from the first to the last that changes
+    const size = to - from, long = size > 5, change = new Set(Array.from({ length: size }, (_, n) => from + n).filter(n => !long || n >= k - 1 && n < k + 3));
+    let a = from, b = to, part = long, loose = false;
     const whole = units.slice(from, to).map(x => x.text).join('');
     const use = w => {
       const text = units.slice(from, a).map(x => x.text).join('') + w + units.slice(b, to).map(x => x.text).join('');
@@ -313,19 +346,30 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
       for (const m of Object.keys(state.marks)) if (m.startsWith(i + ':')) delete state.marks[m];
       d.close(); refresh();
     };
-    const row = h('div', { class: 'stretch' }), box = h('div');
+    const row = h('div', { class: 'stretch' }), box = h('div'), vowel = h('button', { type: 'button', class: 'any-vowel', hidden: true, onclick: () => { loose = !loose; show(); } }, L.anyVowel);
     const show = () => {
-      row.replaceChildren(...units.slice(from, to).map((x, n) => h('button', { type: 'button', lang: 'ml', 'aria-pressed': from + n >= a && from + n < b, onclick: () => {
-        const at = from + n;
-        if (first < 0) { first = at; a = at; b = at + 1; } else { a = Math.min(first, at); b = Math.max(first, at) + 1; first = -1; }
-        show();
-      } }, x.text)));
-      box.replaceChildren(...wordList(slotAt(i, a, b), use));
+      const on = [...change].sort((x, y) => x - y), one = on.at(-1) - on[0] + 1 === on.length;
+      row.replaceChildren(...units.slice(from, to).map((x, n) => h('button', { type: 'button', lang: 'ml', 'aria-pressed': String(!change.has(from + n)), onclick: () => {
+        if (!change.delete(from + n)) change.add(from + n);
+        part = long; show(); row.children[n].focus({ preventScroll: true });
+      } }, x.text === x.base + x.sign + x.tail && loose && !change.has(from + n) && /^[ക-ഹ]/.test(x.base) ? x.base + '◌' : x.text)));
+      vowel.hidden = true; vowel.setAttribute('aria-pressed', String(loose));
+      if (!on.length) return box.replaceChildren(h('p', { class: 'hint', role: 'status' }, L.changeOne));
+      [a, b] = part ? [on[0], on.at(-1) + 1] : [from, to];
+      const kept = units.slice(a, b).map((x, n) => [n, x.text]).filter(([n]) => !change.has(a + n)), slot = { ...slotAt(i, a, b, kept.length ? Object.fromEntries(kept) : null), loose, not: units.slice(a, b).map(x => x.text).join('') };
+      const vowels = kept.some(([n]) => /^[ക-ഹ]/.test(units[a + n].base)); vowel.hidden = !vowels;
+      box.replaceChildren(...wordList(slot, use, {
+        free: [...vowels && !loose ? [{ slot: { loose: true }, go: () => { loose = true; show(); } }] : [], ...kept.map(([n, text]) => ({ text, slot: slotAt(i, a, b, Object.fromEntries(kept.filter(x => x[0] !== n))), go: () => { change.add(a + n); show(); } }))],
+        part: !part && one && on.length > 1 && on.length < size && (() => { part = true; show(); }),
+      }));
     };
+    // Where an aksharam is missing or too many, the places after it are not known for certain: words are offered only before it
+    const f = r.lines[i].fit, off = f?.count ? (f.gap || f.drop)?.from ?? 0 : Infinity, fits = r.metre && to <= Math.min(f.pattern.length, off);
     const d = sheet(whole,
-      h('fieldset', {}, h('legend', {}, `“${u.text}”`), h('p', { class: 'quiet' }, L.why[auto.why] + (u.sung ? ' ' + L.sing + '.' : '')), h('div', { class: 'choices' }, [['', L.byRule(W(auto.shown))], ['L', '∪ ' + W('L')], ['G', '– ' + W('G')]].map(([w, t]) => h('label', {}, h('input', { type: 'radio', name: 'w', checked: now === w, onchange: () => set(w) }), h('span', {}, t))))),
-      r.metre && to <= r.lines[i].fit.pattern.length && [h('h3', {}, L.words), to - from > 1 && h('p', { class: 'quiet' }, L.stretch), to - from > 1 && row, box]);
-    if (r.metre && to <= r.lines[i].fit.pattern.length) show();
+      h('details', { class: 'weigh', open: !fits }, h('summary', {}, L.counted(u.text, W(u.shown))), h('fieldset', {}, h('p', { class: 'quiet' }, L.why[auto.why] + (u.sung ? ' ' + L.sing + '.' : u.clipped ? ' ' + L.clip + '.' : '')), h('div', { class: 'choices' }, [['', L.byRule(W(auto.shown))], ['L', '∪ ' + W('L')], ['G', '– ' + W('G')]].map(([w, t]) => h('label', {}, h('input', { type: 'radio', name: 'w', checked: now === w, onchange: () => set(w) }), h('span', {}, t)))))),
+      off < to && h('p', { class: 'hint' }, countSaid(i)),
+      fits && [h('h3', {}, L.words), size > 1 && h('p', { class: 'quiet' }, L.stretch), size > 1 && row, vowel, box]);
+    if (fits) show();
   };
   const nextSheet = i => {
     const { fit } = r.lines[i], n = r.lines[i].units.length, left = fit.pattern.length - n, stop = fit.yati.find(y => y > n), most = Math.min(6, left, stop ? stop - n : 9), box = h('div'), row = h('div', { class: 'lengths' });

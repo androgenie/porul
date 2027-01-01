@@ -1,10 +1,11 @@
 // Reads a shloka: aksharams across the words of a line, their weight, the metre, where a line breaks, and the prasam.
 // Rules: docs/LANGUAGE-RULES.md. Weights: L laghu, G guru, E either (then "by" is what the book says first).
-import { clean, mendSigns, aksharas, parts, joined, isKoottaksharam } from './text.js';
+import { clean, mendSigns, aksharas, parts, isKoottaksharam } from './text.js';
 import { SANSKRIT_FINALS } from './sanskrit-finals.js';
 import { isJoin } from './metre.js';
 import { SANSKRIT, GANA, SHORT_ANYWHERE, metre } from './metres.js';
 import { againstCouplet, recogniseCouplets, mixed } from './couplet.js';
+import { prasams } from './prasam.js';
 
 const LONG_SIGN = /[ാീൂേൈോൌൗൄ]/, LONG_LETTER = /[ആഈഊഏഐഓഔൠ]/;
 const WORD = /[\u0d00-\u0d7f]+/g;
@@ -94,6 +95,26 @@ export function against(line, m, i = 0) {
   out.inWord = m.yati.filter(y => u[y] && u[y - 1].word === u[y].word);              // the pause falls inside a written word
   return out;
 }
+/**
+ * A whole line with too few or too many aksharams. One that is left out moves all the others, so guru and laghu then look wrong where nothing is: only the count is told, and where one aksharam more, or less, would put the line right.
+ * Changes fit: count, as missing; gap or drop { from, to, w }: every place where one of that weight may come in, or go out. The metre is already decided here. "writing": the line is still being written, so it is short by nature; then only where one change puts at least two wrong places right.
+ */
+function miscount(line, m, i, fit, writing) {
+  const u = line.units, n = fit.missing, p = fit.pattern;
+  if (!n || fit.soFar || fit.fault || m.matras) return;
+  let found = null;
+  if (Math.abs(n) === 1 && m.family !== 'ml' && !m.choices) {
+    const end = p.length - 1, ok = (x, k) => fits(x, p[k]) || k === end && x.w === 'L' && !x.own, at = [];
+    for (let g = 0; g < Math.max(u.length, p.length); g++) if (n > 0 ? u.every((x, k) => ok(x, k < g ? k : k + 1)) : p.split('').every((_, k) => ok(u[k < g ? k : k + 1], k))) at.push(g);
+    const w = g => n > 0 ? p[g] : u[g].w === 'E' ? u[g].by : u[g].w;
+    if (at.length && at.at(-1) - at[0] + 1 === at.length && at.every(g => w(g) === w(at[0]))) found = { from: at[0], to: at.at(-1), w: w(at[0]) };
+  }
+  if (writing && !(found && fit.wrong > 1)) return;
+  fit.count = n; fit.at = -1; fit.want = '';
+  if (!found) return;
+  fit[n > 0 ? 'gap' : 'drop'] = found; if (n < 0 && found.from === found.to) fit.at = found.from;
+  fit.yati = fit.yati.map(y => y > found.from ? y - n : y); fit.inWord = fit.yati.filter(y => u[y] && u[y - 1].word === u[y].word);      // the pauses move with the others
+}
 const cost = r => r.ok ? 0 : r.soFar ? 0.5 : r.missing ? 3 + Math.min(4, Math.abs(r.missing)) + r.wrong / 4 : r.wrong;
 
 /** The Sanskrit metres, closest first: { m, fit: lines that fit, sum, r: each line against it }. */
@@ -173,36 +194,22 @@ function doubt(lines, open, x) {
   return four && (m.loose || r.some(z => z.missing || z.wrong > 1)) ? none() : { ...x, unsure: true };                  // every line breaks it
 }
 
-/** Second aksharam of each line. A prasam is reported when at least three lines share it (or both, when only two are written). */
-export function prasam(lines) {
-  const seen = lines.map(l => {
-    const [a, b] = l.units;
-    if (!b || b.sign === '്') return null;
-    return joined(a.tail.slice(-1), b.base);
-  });
-  const count = {}, written = seen.filter(Boolean).length;
-  for (const s of seen) if (s) count[s] = (count[s] || 0) + 1;
-  const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-  if (!top || top[1] < Math.min(3, Math.max(2, written))) return null;
-  return { base: top[0], lines: seen.map(s => s === top[0]), all: top[1] === written };
-}
-
-/** In a Malayalam poem the prasam is between the two lines of a couplet: { bases: one for each line, or '' , lines, all }. */
-function prasamInCouplets(lines) {
-  const bases = lines.map((_, i) => prasam([lines[i & ~1], lines[i | 1]].filter(Boolean))?.base || ''), full = lines.filter((l, i) => l.units.length && lines[i ^ 1]?.units.length).length;
-  return bases.some(Boolean) ? { bases, lines: bases.map(Boolean), all: bases.filter(Boolean).length === full } : null;
-}
-
 /** Everything the pad shows. "chosen" is a metre picked by hand, "open" the line being written. A line's own metre is in l.metre: in a കാകളി some couplets may be in another. */
 export function readShloka(lines, { marks = {}, chosen = '', isWord, open = -1 } = {}) {
   const read = readLines(lines, marks, isWord), by = chosen && metre(chosen), x = by ? { m: by, near: null, own: by.also ? mixed(read, by, open) : {} } : recognise(read, open), m = x.m, couplets = m?.family === 'ml';
   read.forEach((l, i) => {
     l.metre = couplets && x.own[i >> 1] || m;
     l.fit = m && l.units.length ? against(l, l.metre, i) : null;
-    l.units.forEach((u, k) => { const p = l.fit?.pattern[k]; u.shown = u.w !== 'E' ? u.w : p && p !== '?' ? p : u.by; u.sung = false; });
+    if (l.fit) miscount(l, l.metre, i, l.fit, i === open);
+    const moved = l.fit?.gap || l.fit?.drop;
+    l.units.forEach((u, k) => { const p = l.fit?.pattern[moved && k >= moved.from ? k + l.fit.count : k]; u.shown = u.w !== 'E' ? u.w : p && p !== '?' ? p : u.by; u.sung = u.clipped = false; });
     for (const k of l.fit?.sung || []) { const u = l.units[k]; if (u.w === 'E') u.shown = 'G'; else u.sung = true; }
+    for (const a of l.fit?.clip || []) {                                                                                  // three gurus in a gana: one that may be laghu is read so; otherwise the middle one is sung short
+      const own = [1, 2, 0].map(k => l.units[a + k]).find(u => u.w === 'E'); if (own) own.shown = 'L'; else l.units[a + 1].clipped = true;
+    }
+    if (l.fit?.remark === 'threeLong' && !l.units.some(u => u.clipped)) l.fit.remark = '';
     if (couplets && i % 2 && l.metre.id === 'keka' && l.fit?.ok && read[i - 1].units.length && read[i - 1].units[0].shown !== l.units[0].shown) l.fit.remark = 'beginAlike';
   });
-  const p = couplets ? prasamInCouplets(read) : prasam(read);
-  return { lines: read, metre: m, near: x.near, unsure: !!x.unsure, unlisted: x.unlisted || null, couplets, prasam: p && { bases: read.map(() => p.base), ...p }, brokenHalf: read[1]?.carried || false };
+  const p = prasams(read, { metre: m, couplets, open });
+  return { lines: read, metre: m, near: x.near, unsure: !!x.unsure, unlisted: x.unlisted || null, couplets, prasam: p.second, prasams: p.list, brokenHalf: read[1]?.carried || false };
 }

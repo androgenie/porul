@@ -1,13 +1,15 @@
 // Which words fit a place in a shloka. Used by the worker over every word.
 import { aksharas, parts, joined, isKoottaksharam, isVowelLetter } from './text.js';
 
-/** Does a word fit the place? slot: { pattern, any: patterns to choose from, where a metre allows several, prasam: { base, at } | null, after: first consonant that follows, end: last place of the line, light: the aksharam before must stay laghu, inside: it continues a written word, most: matras that are left, in a metre counted by them } */
+/** Does a word fit the place? slot: { pattern, any: patterns to choose from, where a metre allows several, prasam: { base, at } | null, after: first consonant that follows, end: last place of the line, light: the aksharam before must stay laghu, inside: it continues a written word, keep: aksharams that must stay, by place ({ 0: 'ത' }), loose: of these only the consonants must stay, not: the word that stands there now, most: matras that are left, in a metre counted by them } */
 export function fitsSlot(a, weights, slot) {
   if (slot.any?.length > 1) return slot.any.some(pattern => fitsSlot(a, weights, { ...slot, pattern, any: null }));
   const p = slot.pattern, n = p.length;
   if (slot.most && [...weights].reduce((t, w) => t + (w === 'G' ? 2 : 1), 0) > slot.most) return false;
   if (slot.inside && isVowelLetter(parts(a[0]).base)) return false;
-  if (a.length !== n || slot.light && isKoottaksharam(parts(a[0]).base)) return false;
+  if (a.length !== n) return false;
+  if (slot.keep && Object.entries(slot.keep).some(([k, x]) => slot.loose ? parts(a[k]).base !== parts(x).base : a[k] !== x) || slot.not && a.join('') === slot.not) return false;
+  if ( slot.light && isKoottaksharam(parts(a[0]).base)) return false;
   for (let i = 0; i < n; i++) {
     const w = weights[i], last = i === n - 1;
     if (p[i] === '?' || w === p[i] || w === 'E') continue;
