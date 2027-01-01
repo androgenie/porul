@@ -1,7 +1,7 @@
 // Shloka pad: the four lines of a shloka, or couplets (ഈരടി), as many as wanted, read as they are written. The reading itself is verse.js; words come from the worker (slot.js).
 import { clean, mendSigns } from './text.js';
 import { leave, pullable, aboveKeyboard } from './sheet.js';
-import { written } from './prasam.js';
+import { lettersOf } from './prasam.js';
 import { readShloka, patternOf, possible } from './verse.js';
 import { METRES, lengths } from './metres.js';
 import { metreList } from './metre-list.js';
@@ -97,20 +97,21 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
   // ---------------------------------------------------------------- one line, read
   /** Is this aksharam part of a prasam, of the one picked if there is one? 2 exact, 1 close. */
   const goldAt = (i, k, ends = true) => Math.max(0, ...r.prasams.filter(p => (!picked || p.id === picked) && (ends || p.id !== 'end')).flatMap(p => p.cells.filter(c => c[0] === i && c[1] === k).map(c => c[2])));
-  /** The text of an aksharam. A ർ, ം or chillu at its end is counted with the prasam letter after it, and has its gold. */
+  /** The text of an aksharam. A ർ or chillu at its end is counted with the prasam letter after it, and has its gold. ം and ഃ are counted too, but not coloured: cut from their aksharam they are drawn with a dotted circle. */
   const letters = (i, k) => {
-    const t = r.lines[i].units[k].text, v = /[ർൽൾൻൺം]$/.test(t) ? goldAt(i, k + 1, false) : 0;
+    const t = r.lines[i].units[k].text, v = /[ർൽൾൻൺ]$/.test(t) ? goldAt(i, k + 1, false) : 0;
     return v ? [t.slice(0, -1), h('span', { class: v > 1 ? 'lead' : 'lead soft' }, t.slice(-1))] : t;
   };
   const whereOf = p => p.where === 'lines' ? L.endsIn(p.lines.flatMap((x, i) => x ? [i] : [])) : p.where ? L.endsAt[p.where] : p.n ? L.inLineTimes(p.n) : r.couplets ? p.all && paired(r) && !p.level.includes(0) ? L.everyCouplet : L.someCouplets(p.level.filter(Boolean).length / 2) : p.half ? L.halves : p.all ? r.lines.every(l => l.units.length) ? L.every : '' : L.but(p.lines.flatMap((x, i) => !x && r.lines[i].units.length > 1 ? [i] : []));
   /** The prasams by name. One is a line of text; of several each is a button that leaves only its own letters in gold. */
   const drawPrasams = () => {
     const pale = key.lastChild; pale.hidden = !r.prasams.some(p => (!picked || p.id === picked) && p.cells.some(c => c[2] === 1)); key.hidden = [...key.children].every(x => x.hidden);
-    const list = r.prasams, name = p => p.perhaps ? L.perhaps(L.prasams[p.id]) : L.prasams[p.id], some = p => p.letters.slice(0, 3).map(written).join(', ') + (p.letters.length > 3 ? ' …' : '');
+    const list = r.prasams, name = p => p.perhaps ? L.perhaps(L.prasams[p.id]) : L.prasams[p.id], few = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ' …' : ''), some = p => h('b', { lang: 'ml' }, few(lettersOf(p, r.lines).main));
+    const near = p => { const a = lettersOf(p, r.lines).near; return a.length ? ['(', h('b', { lang: 'ml', class: 'soft' }, few(a)), ') '] : []; };      // ന്മ (ണ്മ, ർമ്മ): the close letters, in their own gold (Libin)
     rhyme.hidden = !list.length; if (rhyme.hidden) return;
-    if (list.length === 1) { const p = list[0]; rhyme.replaceChildren(h('p', {}, name(p) + ': ', h('b', { lang: 'ml' }, some(p)), ' ', h('span', {}, whereOf(p)))); return; }
+    if (list.length === 1) { const p = list[0]; rhyme.replaceChildren(h('p', {}, name(p) + ': ', some(p), ' ', near(p), h('span', {}, whereOf(p)))); return; }
     const one = list.find(p => p.id === picked);
-    rhyme.replaceChildren(h('div', { class: 'prasams' }, list.map(p => h('button', { type: 'button', 'aria-pressed': String(p === one), onclick: e => { e.stopPropagation(); picked = p === one ? '' : p.id; state.lines.forEach((_, i) => drawLine(i)); drawPrasams(); rhyme.querySelectorAll('button')[list.indexOf(p)].focus({ preventScroll: true }); } }, name(p) + ' ', h('b', { lang: 'ml' }, some(p))))), h('p', { role: 'status' }, one ? whereOf(one) : L.tapPrasam));
+    rhyme.replaceChildren(h('div', { class: 'prasams' }, list.map(p => h('button', { type: 'button', 'aria-pressed': String(p === one), onclick: e => { e.stopPropagation(); picked = p === one ? '' : p.id; state.lines.forEach((_, i) => drawLine(i)); drawPrasams(); rhyme.querySelectorAll('button')[list.indexOf(p)].focus({ preventScroll: true }); } }, name(p) + ' ', some(p)))), h('p', { role: 'status' }, one ? [near(one).length ? [some(one), ' ', near(one)] : [], whereOf(one)] : L.tapPrasam));
   };
   const reading = i => {
     const { units, fit, metre: m } = r.lines[i], yati = fit?.yati || [], cuts = [0, ...yati.filter(y => y < units.length), units.length], live = i === active;

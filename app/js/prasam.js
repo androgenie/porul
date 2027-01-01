@@ -2,29 +2,54 @@
 import { joined, undouble, isVowelLetter } from './text.js';
 
 const VARGA = {}; for (const row of ['കഖഗഘ', 'ചഛജഝ', 'ടഠഡഢ', 'തഥദധ', 'പഫബഭ']) for (const c of row) VARGA[c] = row[0];
+const OWN = { ക: 'ങ', ച: 'ഞ', ട: 'ണ', ത: 'ന', പ: 'മ' };
 /** ര്, ല് or ള് written at the head of a koottaksharam where others write the chillu (തല്ക്കാലം, തൽക്കാലം; വര്ണം, വർണം): [chillu, the rest], or null. ര്യ, ല്യ, ല്വ, ല്ല and ള്ള are letters of their own. */
 const CHILLU = { ര: 'ർ', ല: 'ൽ', ള: 'ൾ' };
 const headOf = s => { const m = /^([രലള])്([ക-ഹ].*)$/.exec(s); return m && !(m[1] === 'ര' ? /^[യര]/ : /^[യരലളവ]/).test(m[2]) ? [CHILLU[m[1]], m[2]] : null; };
+/** ത് and ട് before ക, പ and their vargas' other stops are spoken ൽ and ൾ (തത്കാലം, ഉത്ഭവം, ഷട്പദം; Keralapanineeyam on the chillus). */
+const spokenHead = s => { const m = /^([തട])്([കഖഗഘപഫബഭ].*)$/.exec(s); return m && [m[1] === 'ത' ? 'ൽ' : 'ൾ', m[2]]; };
 /** A prasam letter as people write it: ൽക്ക, not ല്ക്ക. */
 export const written = s => headOf(s)?.join('') || s;
-/** How aksharam k of a line sounds for a prasam: exact, its consonants with the ർ, ം or chillu before them; close, the same without ർ ൽ ൾ before it and യ ര ല വ after it, and one letter for a varga. After ർ a letter may be written once or twice (ധർമ, ധർമ്മ), so close is a list and has both there. */
+/** [what is sounded before the letter, the letter], with one answer for every spelling of one sound. ംമ is മ്മ, ംന is ന്ന, ഃസ is സ്സ. */
+function spoken(own, base) {
+  if (!own) return headOf(base) || spokenHead(base) || ['', base];
+  const twin = own === 'ം' && /^[മന]/.test(base) || own === 'ഃ' && /^[സശഷ]/.test(base);
+  if (twin) return ['', /^(.)്\1/.test(base) ? base : base[0] + '്' + base];
+  return [own === 'ഃ' && !VARGA[base[0]] ? '' : own, base];
+}
+const join = (before, base) => before === 'ഃ' ? 'ഃ' + base : joined(before, base);
+/** Is this letter, with the ർ, ം, ഃ or chillu before it, the same as a prasam letter that sound() gave? */
+const exactOf = (own, base) => join(...spoken(own, base));
+export const sameLetter = (own, base, letter) => exactOf(own, base) === (/^[ർംഃ]/.test(letter) ? exactOf(letter[0], letter.slice(1)) : exactOf('', letter));
+/** How aksharam k of a line sounds for a prasam. exact: its consonants with what is before them, one answer for every spelling; as: the same as written. close: a list, since after ർ, ൽ, ൾ and ഃ a letter may be written once or twice (ധർമ, ധർമ്മ). There ർ ൽ ൾ ഃ before it and യ ര ല വ after it do not count, a varga is one letter, ൻ and ൺ are the nasal of the stop after them, and ന്മ and ണ്മ are മ്മ. docs/LANGUAGE-RULES.md has the whole list. */
 export function sound(line, k) {
   const u = line.units[k]; if (!u || !k || u.sign === '്') return null;
-  const own = line.units[k - 1].tail.slice(-1), [before, base] = !own && headOf(u.base) || [own, u.base];
-  const exact = joined(before, base);
-  if (isVowelLetter(u.base)) return { exact, close: [exact] };
-  let c = before === 'ർ' ? undouble(base) : joined(/[ൽൾ]/.test(before) ? '' : before, base);
+  const own = line.units[k - 1].tail.slice(-1), [before, base] = spoken(own, u.base), exact = join(before, base);
+  const as = own === 'ഃ' && exact !== u.base ? 'ഃ' + u.base : !own && headOf(u.base) ? exact : joined(own, u.base);
+  if (isVowelLetter(u.base)) return { exact, as, close: [exact] };
+  const light = /[ർൽൾഃ]/.test(before), soft = !before && /^ദ്[കഖപഫബഭ]/.test(base);      // അദ്ഭുതം, beside അത്ഭുതം
+  let c = light ? undouble(base) : soft ? base.slice(2) : joined(before, base).replace(/^യ്(?=ക്ക)/, '');
   const m = /^(.+)്([യരലവ])$/.exec(c);
   if (m && !m[1].endsWith(m[2])) c = m[1];                                      // not ല്ല, യ്യ, വ്വ
-  c = [...c].map(x => VARGA[x] || x).join('');
-  return { exact, close: before === 'ർ' && c.length === 1 ? [c, c + '്' + c] : [c] };
+  c = [...c].map(x => VARGA[x] || x).join('')
+    .replace(/^[ങഞണനമ]്([കചടതപ])/, (_, x) => OWN[x] + '്' + x).replace(/^[നണ]്മ$/, 'മ്മ')
+    .replace(/^(?:ശ്(ച)|ഷ്(ട)|സ്(ത))$/, (_, a, b, d) => { const x = a || b || d; return x + '്' + x; });
+  return { exact, as, close: (light || soft) && c.length === 1 ? [c, c + '്' + c] : [c] };
 }
-/** The letter that most of these share: { base, n, level: 2 exact, 1 close, 0 not }, or null. */
+/** The letter that most of these share: { base, as most of them write it, n, level: 2 exact, 1 close, 0 not }, or null. */
 function share(list) {
   const count = of => Object.entries(of.reduce((t, x) => { t[x] = (t[x] || 0) + 1; return t; }, {})).sort((a, b) => b[1] - a[1])[0];
   const top = count(list.flatMap(x => x ? x.close : [])); if (!top) return null;
-  const same = x => !!x && x.close.includes(top[0]), base = count(list.filter(same).map(x => x.exact))[0];
-  return { base, n: top[1], level: list.map(x => !same(x) ? 0 : x.exact === base ? 2 : 1) };
+  const same = x => !!x && x.close.includes(top[0]), exact = count(list.filter(same).map(x => x.exact))[0];
+  return { base: count(list.filter(x => same(x) && x.exact === exact).map(x => x.as || exact))[0], n: top[1], level: list.map(x => !same(x) ? 0 : x.exact === exact ? 2 : 1) };
+}
+
+/** The letters of a prasam for its name, as the poet wrote them: { main: the prasam letter, one for each couplet that has its own; near: the close letters beside it, in the order of the lines }. */
+export function lettersOf(p, lines) {
+  if (p.id === 'end') return { main: p.letters, near: [] };
+  const at = ([i, k]) => { const u = lines[i].units; return [/[ർൽൾൻൺംഃ]?$/.exec(u[k - 1].text)[0], u[k].base]; }, show = ([own, base]) => own === 'ഃ' ? base : own === 'ം' ? joined(own, base) : written(own + base), cells = v => p.cells.filter(c => c[2] === v).map(at);
+  const main = p.letters.map(l => { const n = {}; for (const x of cells(2)) if (sameLetter(...x, l)) n[show(x)] = (n[show(x)] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || written(l); });
+  return { main: [...new Set(main)], near: [...new Set(cells(1).map(show))].filter(x => !main.includes(x)) };
 }
 
 /** Lines that agree in one place. In couplets two by two; in a shloka three lines or more (or the only two), or else each half by itself. -> { bases, level: one for each line, lines, all, half } or null */

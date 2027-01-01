@@ -1,5 +1,6 @@
 // Which words fit a place in a shloka. Used by the worker over every word.
-import { aksharas, parts, joined, isKoottaksharam, isVowelLetter } from './text.js';
+import { aksharas, parts, isKoottaksharam, isVowelLetter } from './text.js';
+import { sameLetter } from './prasam.js';
 
 /** Does a word fit the place? slot: { pattern, any: patterns to choose from, where a metre allows several, prasam: { base, at } | null, after: first consonant that follows, end: last place of the line, light: the aksharam before must stay laghu, inside: it continues a written word, keep: aksharams that must stay, by place ({ 0: 'ത' }), loose: of these only the consonants must stay, not: the word that stands there now, most: matras that are left, in a metre counted by them } */
 export function fitsSlot(a, weights, slot) {
@@ -20,5 +21,5 @@ export function fitsSlot(a, weights, slot) {
   }
   if (!slot.prasam) return true;
   const { base, at } = slot.prasam;
-  return at === 0 ? parts(a[0]).base === base : n > 1 && joined(parts(a[0]).tail.slice(-1), parts(aksharas(a[1])[0]).base) === base;
+  return at === 0 ? parts(a[0]).base === base : n > 1 && sameLetter(parts(a[0]).tail.slice(-1), parts(aksharas(a[1])[0]).base, base);
 }
