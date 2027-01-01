@@ -89,12 +89,48 @@ Source: Vrittamanjari, ഭാഷാവൃത്തപ്രകരണം, verses 
 ## ു് and ്
 Sabdatharavali writes samvruthokaram as ു് (അകിടു്), newer spelling as ് (അകിട്). `key()` treats them as the same word. ു് was Rajaraja Varma's and the southern practice; the plain ് was already the northern practice before the script reform of the 1970s made it general. So a plain ് does not show whether a word is old, new or Sanskrit.
 
-## Prasam: second aksharam (`text.js`, `engine.js`)
-- The consonants must match. The vowel, ം, ഃ and final chillu do not count, unless "exact vowel" is on
-- ക and ക്ക are different
-- Words with ർ, ം, ഃ or another chillu before the second aksharam appear **below** the main group, each under its own heading: അമ്മ, then കർമ്മം; ശോഭ, then കുംഭം
-- Always the same: ർമ and ർമ്മ (കർമം, കർമ്മം); ംഗ and ങ്ഗ; ൽപ and ല്പ
-- Searching ർമ്മ or ംഗ finds only that sound
+## Same and close letters (`letters.js`)
+One set of rules for the writing pad, Find words and Home search (agreed by Libin on 31 Dec 2026 and 1 Jan 2027). A *letter* here is the consonants of an aksharam with the ർ, ം, ഃ or chillu before them: ക്ഷ, ൾക്ക, ർമ്മ. The vowel does not count. `exactOf` gives one answer for every spelling of one letter, `closeOf` what close letters share, `spell` a whole word in one agreed spelling.
+
+**The same**
+| Letters | Basis |
+|---|---|
+| The chillu or its consonant: ല്ക്ക ൽക്ക, ര്ണ ർണ, ള്ക്ക ൾക്ക (not ര്യ, ല്യ, ല്വ, ല്ല, ള്ള) | Spelling |
+| After ർ once or twice: ർമ ർമ്മ, ർഥ ർത്ഥ | Keralapanineeyam; spelling |
+| ം and the fifth letter of the varga after it: ംഗ ങ്ഗ, ംപ മ്പ, ംക ങ്ക; also ംമ മ്മ, ംന ന്ന, ൻമ ന്മ, ൺമ ണ്മ | Keralapanineeyam, സന്ധിപ്രകരണം 25 (1); നെന്മണി, ഉണ്മ |
+| ത് as ൽ and ട് as ൾ before ക, പ and the other stops of their vargas: തത്കാലം തൽകാലം, ഉത്ഭവം ഉൽഭവം, ഷട്പദം ഷൾപദം. Not ആത്മ, വത്സ | Keralapanineeyam on the chillus: ത് without a vowel is spoken ൽ, സമ്രാട് is spoken സമ്രാള് |
+| ഃസ സ്സ, ഃശ ശ്ശ | Spelling |
+| **A koottaksharam with its first letter doubled or not:** ത്യ ത്ത്യ, ധ്യ ദ്ധ്യ, ത്വ ത്ത്വ, ന്യ ന്ന്യ, ശ്ര ശ്ശ്ര, സ്ഥ സ്സ്ഥ, ധ്ന ദ്ധ്ന. Not റ്റ, a sound of its own | Keralapanineeyam, സന്ധി 16: inside a word the first letter of a koottaksharam doubles; one writes ഭസ്മം but must speak it doubled. 608 places in the dictionaries have both spellings |
+| **The letter after സ് ഷ് യ് ഴ് ഗ് ബ് doubled or not:** സ്ക സ്ക്ക, യ്പ യ്പ്പ, ഴ്പ ഴ്പ്പ, ഗ്ധ ഗ്ദ്ധ. **ഛ and ച്ഛ** (അനുഛേദം അനുച്ഛേദം) | Agreed by Libin. No source looked up; 66 words have ഛ both ways |
+| After ൽ and ൾ: **പ and പ്പ** (കൽപന കൽപ്പന, ഉൾപുളകം ഉൾപ്പുളകം) | Libin, 2 Jan 2027. 84 words both ways. ക, ച and ത stay only close there: നൽകുക and നിൽക്കുക do not sound alike |
+| **The pattern behind it:** ഖ ഘ ഛ ഝ ഠ ഢ ഥ ധ ഫ ഭ double with the soft letter of their pair (ധ, ദ്ധ), and count once wherever another consonant touches them: after ർ, ൽ, ൾ or a nasal, or before യ ര ല വ (അർഥം അർത്ഥം, വാഞ്ഛ വാഞ്ച്ഛ). Alone they are different: ബുധ, ബുദ്ധ. Only ഛ and ച്ഛ are the same everywhere | Libin, 1 and 2 Jan 2027. 161 words have ർഥ both ways, 139 ർധ, 323 ധ്യ and the like |
+
+**Close**
+| Letters | Basis |
+|---|---|
+| ർ, ൽ, ൾ or ഃ before it more or less: ക്ക, ൾക്ക, ർക്ക; ദുഃഖ, ക്ക. After them once or twice: ൽക, ൽക്ക | Poets |
+| **ം before ശ ഷ സ ഹ and യ ര ല വ:** ംസ and സ, ംശ and ശ (മാംസം, മാസം) | Libin's ear; 8 pairs of lines, 1.0 by chance |
+| After two consonants a last യ ര ല വ more or less: ന്ത, ന്ത്ര; ക്ഷ, ക്ഷ്യ | Poets |
+| **A single letter with യ ര ല വ goes with its doubled letter:** ത്യ with ത്ത, ന്യ with ന്ന, ക്ര with ക്ക, and ത്യ with ത്ര. **Not with the single one:** ത്യ and ത are different. ര, ഴ, റ, ഷ and ഹ have no doubled form, so ര്യ stays with ര, ഹ്യ with ഹ | Rule 16 again: ത്യ is spoken ത്ത്യ. Beside the doubled letter 307 times, 52 by chance; beside the single one 52 and 65. This replaces the rule of 31 Dec 2026 (ക, ക്യ close) |
+| The four stops of one varga: ത, ദ; മ്ഭ, മ്പ | Poets |
+| ൻ or ൺ before a stop with that stop's own nasal: ൻപ, ൺപ, മ്പ; ൺക, ങ്ക; ൻച, ഞ്ച | കരിമ്പുലി, പുളിങ്കുരു; 9 pairs, 0.2 by chance |
+| ന്മ, ണ്മ, മ്മ (so ർമ്മ too); ദ്ഭ with ത്ഭ; യ്ക്ക with ക്ക; ഷ്ട ട്ട, സ്ത ത്ത, ശ്ച ച്ച | Vrittamanjari 140 and 170 mix ണ്മ, ർമ്മ, ന്മ; the last three 15 pairs, 0.9 by chance |
+
+**Different:** ക and ക്ക; **ം, ൻ, ൺ before a stop (ക to ഭ) make another letter** (കുംഭം is under മ്ഭ, not ഭ; പെൺകുട്ടി is close to ങ്ക, not to ക; of such pairs 99 seen, 183 by chance); ന്ന and ണ്ണ, ല്ല and ള്ള (Libin); nasals of two vargas; മ്പ and പ്പ or പ; ന്മ and മ or ന്ന; ത്സ and ൽസ; ക്ഷ and ക്ക (16, 6.4 by chance); ഴ്ച, ഹ്മ and ക്ത stay whole, too rare to judge.
+
+*Effect of the rules of 1 Jan 2027*, on 24,121 neighbouring lines from eleven works in a copy of Malayalam Wikisource (stanza ends are not known there): close pairs 1,627 before and 1,906 after, exact ones 9,850 and 9,859; 327 pairs gained, 39 lost (ന, ന്യ and the like). By chance close pairs 372 and 366, exact ones 896 and 896.
+
+Bhashabhushanam only reports related letters as the way of others and doubts its worth (example 190: ക്ലീ ഖ്യാ ഗ്വാ ഘ്രാ), so the close letters rest on what poets do.
+
+## Find words (`engine.js`, `find.js`)
+- **The second box is the prasam search.** The list holds only words with the same letter. Close letters stand above it as buttons with their number of words, nearest first, three of them and the rest in a sheet. Each letter is a switch: a tap adds its words, a second tap leaves them out. The words of all chosen letters stand in one list, and the number at the top is theirs together; with none chosen the letter asked for comes back (Libin, 1 Jan 2027). In the sheet they stand in groups (`kindOf`): another sign before the letter, ം, യ ര ല വ, and the others; a tap on the name of a group takes or leaves all of it. Every other filter counts for all of them. They replace the headings "with ർ before it", "with ം before it". The order: another sign before the letter, one more or less, once or twice, യ ര ല വ after it, another letter of the varga (`apart` in `letters.js`); equal ones by number of words, and a letter with fewer than ten words later
+- **The letter with ം before it** (ഭ: മ്ഭ; and മ്ഭ: ഭ) is offered in the group of ം, last of all, though it is not a close letter and the pad does not count it (`withNasal`; Libin, 2 Jan 2027)
+- The vowel, ം, ഃ and final chillu of the second aksharam do not count, unless "this vowel only" is chosen
+- **A chillu, ർ, ം or ഃ typed before the letter belongs to it,** in boxes 2 to 8 and in typed patterns: ൾക്ക, `?ൾക്ക@*`. In two boxes it may be written with either one: കൽ + പ and ക + ല്പ give the same words, സം + ഗ finds സംഗീതം
+- **Any koottaksharam** also takes one whose half is a chillu or ം: കർമം, താൽപര്യം, സംഗീതം. Not മാംസം
+- **Starts with, ends with, contains** go by spelling: തൽകാ finds തത്കാലം, the ending ൽപം finds അല്പം. What is found as written is still found. An ending finds a word in both of its spellings: പം finds സങ്കൽപം and സങ്കല്പം, മം finds കർമം and കർമ്മം (Libin, 2 Jan 2027)
+- **Synonym of** and **Home search** take a word, or its beginning, in another spelling: കൽപന, തൽകാ, സങ്ഗീ. Which words share a page is not touched by this (`looseKey`)
+- On a screen ംസ stands after a space that does not break (`bare`), since a browser else draws a dotted circle under ം
 
 ## Too few or too many aksharams (`miscount` in `verse.js`, 1 Jan 2027, found by Libin)
 In a whole line the count comes first. One aksharam left out moves all the others, so guru and laghu look wrong where nothing is. Then only the count is told, and, where one aksharam more or less puts the whole line right, where: every place that would do, if they lie together and ask for the same weight. The line being written is short by nature, so there it is told only where one change puts two wrong places right. Words are offered only before the place. Naming the metre is not touched.
@@ -102,12 +138,7 @@ Measured with one aksharam taken out of, or put into, lines 1 and 3 of correct s
 
 ## Prasam in a verse (`prasam.js`, prasam session, 31 Dec 2026)
 Source: Bhashabhushanam, ശബ്ദാലങ്കാരം, read through a reader that gives short quotations, not whole verses.
-- **What matches** (Libin; the letters before it agreed on 1 Jan 2027). The vowel does not count.
-  - *Exact:* the consonants with the ർ, ം, ഃ or chillu before them. One sound in two spellings is one letter: ല്ക്ക ൽക്ക, ര്ണ ർണ, ള്ക്ക ൾക്ക (not ര്യ, ല്യ, ല്വ, ല്ല, ള്ള); ംപ മ്പ, ംക ങ്ക and so on; ൻമ ന്മ, ൺമ ണ്മ; ംമ മ്മ, ംന ന്ന; ത് as ൽ and ട് as ൾ before ക, പ and the other stops of their vargas (തത്കാലം, ഉത്ഭവം, ഷട്പദം; not ആത്മ, വത്സ); ഃസ സ്സ, ഃശ ശ്ശ. The name shows the letter as the poet wrote it
-  - *Close*, in lighter gold: ർ, ൽ, ൾ or ഃ before it more or less (ക്ക, ൾക്ക; ദുഃഖ, ക്ക), and after them the letter once or twice (ധർമ, ധർമ്മ; കൽപ, കൽപ്പ); a last യ ര ല വ more or less (ന്ത, ന്ത്ര; ക, ക്യ), but ല്ല, യ്യ, വ്വ stay whole; the four stops of one varga (ത, ദ; മ്ഭ, മ്പ); ൻ or ൺ before a stop with that stop's own nasal (ൻപ, ൺപ, മ്പ; ൻക, ൺക, ങ്ക; ൻച, ൺച, ഞ്ച); ന്മ, ണ്മ, മ്മ; ദ്ഭ with ത്ഭ; യ്ക്ക with ക്ക; ഷ്ട ട്ട, സ്ത ത്ത, ശ്ച ച്ച
-  - *Different:* ന്ന and ണ്ണ, ല്ല and ള്ള (Libin: doubled with themselves they differ); nasals of two vargas (മ്പ, ന്ത); മ്പ and പ്പ or പ; ന്മ and മ or ന്ന; ഴ്ച, ഹ്മ and ക്ത stay whole, too rare in verse to judge
-  - *Sources:* Keralapanineeyam, സന്ധിപ്രകരണം 25 (1), ം takes the fifth letter of the varga after it; കരിമ്പുലി, പുളിങ്കുരു; നെന്മണി, ഉണ്മ; and on the chillus, ത് without a vowel is spoken ൽ, സമ്രാട് is spoken സമ്രാള്. Vrittamanjari 140 and 170 mix ണ്മ, ർമ്മ, ന്മ and ദ്മ, ന്മ. Bhashabhushanam only reports related letters as the way of others and doubts its worth (example 190: ക്ലീ ഖ്യാ ഗ്വാ ഘ്രാ), so the close letters rest on what poets do
-  - *Measured* on 3,761 pairs of lines: ൻ, ൺ with the own nasal 9, by chance 0.2; with another varga's 0 and 1.1; ഷ്ട ട്ട, സ്ത ത്ത, ശ്ച ച്ച 15 and 0.9; മ്പ പ്പ 5 and 5.3
+- **What matches:** the same and close letters of `letters.js`, see above. The same ones in gold, close ones in lighter gold. The name shows the letter as the poet wrote it
 - **Name:** the letter most lines have, then the close ones in brackets in lighter gold, as the poet wrote them, at most three: ന്മ (ണ്മ, ർമ്മ) നാലു വരിയിലും (Libin, 1 Jan 2027). With several prasams the buttons show the main letter only, and the brackets come after a tap
 - **Gold:** the ർ or chillu counted with the letter has the same gold as the letter: ർണ, ൽക്ക (Libin, 1 Jan 2027). ം and ഃ are counted but keep the colour of the line, since a browser draws a dotted circle when they are coloured apart from their aksharam. Line ends compare the last aksharam only
 - **ദ്വിതീയാക്ഷരപ്രാസം:** three lines or more, or the only two; or lines 1, 2 with one letter and 3, 4 with another (രണ്ടു വരി വീതം). Close letters alone are not enough where a line is left out, or in both halves. In couplets two by two
@@ -128,7 +159,7 @@ Source: Bhashabhushanam, ശബ്ദാലങ്കാരം, read through a re
 Common words first; dictionary order is a switch. "Common" means how many entries of Sabdatharavali and Datuk use the word in their meanings, then how many Kurup groups it is in (`usage.txt`). It is an estimate from the dictionaries, not a count of real Malayalam text.
 
 ## Typed wildcards
-`?` any aksharam · `*` any number · `ക്ഷ@` this consonant with any vowel · `#ി` any consonant with this vowel · `&` any koottaksharam (added in Round 2)
+`?` any aksharam · `*` any number · `ക്ഷ@` this consonant with any vowel · `#ി` any consonant with this vowel · `&` any koottaksharam (added in Round 2). A letter may begin with the chillu, ർ, ം or ഃ before it: `?ൾക്ക@*`
 
 Endings match whole aksharams: നം finds ചന്ദനം, not അന്നം.
 

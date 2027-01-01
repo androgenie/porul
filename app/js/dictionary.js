@@ -137,9 +137,9 @@ export class Dictionary {
     const x = latin && (await this.openEnglish()).at.get(plain(word));
     if (x?.heads) ids = x.heads.split(' ').map(r => parseInt(r, 36));
     else {
-      const k = latin ? this.engine.suggest(word, 1).find(s => s.how === 'exact')?.key : key(word), i = this.engine.id.get(k);
-      if (i === undefined) return null;
-      const { same } = this.engine.page(k);
+      const e = this.engine, typed = latin ? e.suggest(word, 1).find(s => s.how === 'exact')?.key : key(word), i = typed && e.known(typed);      // കൽപന, where the dictionaries have കല്പന
+      if (i === undefined || i === '') return null;
+      const k = e.keys[i], { same } = e.page(k);
       own = new Set(same.map(s => s.key));
       for (const s of same) {
         const { forms } = this.engine.word(s.id);
@@ -166,7 +166,7 @@ export class Dictionary {
   async find(f) {
     if (!f.synonym) return this.engine.find(f);
     const only = await this.synonyms(f.synonym);
-    if (!only?.size) return { total: 0, groups: [], [only ? 'noSynonyms' : 'unknown']: true };
+    if (!only?.size) return { total: 0, words: [], [only ? 'noSynonyms' : 'unknown']: true };
     return this.engine.find({ ...f, only, score: only });
   }
 

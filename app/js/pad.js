@@ -2,6 +2,7 @@
 import { clean, mendSigns } from './text.js';
 import { leave, pullable, aboveKeyboard } from './sheet.js';
 import { lettersOf } from './prasam.js';
+import { bare, written } from './letters.js';
 import { readShloka, patternOf, possible } from './verse.js';
 import { METRES, lengths } from './metres.js';
 import { metreList } from './metre-list.js';
@@ -106,7 +107,7 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
   /** The prasams by name. One is a line of text; of several each is a button that leaves only its own letters in gold. */
   const drawPrasams = () => {
     const pale = key.lastChild; pale.hidden = !r.prasams.some(p => (!picked || p.id === picked) && p.cells.some(c => c[2] === 1)); key.hidden = [...key.children].every(x => x.hidden);
-    const list = r.prasams, name = p => p.perhaps ? L.perhaps(L.prasams[p.id]) : L.prasams[p.id], few = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ' …' : ''), some = p => h('b', { lang: 'ml' }, few(lettersOf(p, r.lines).main));
+    const list = r.prasams, name = p => p.perhaps ? L.perhaps(L.prasams[p.id]) : L.prasams[p.id], few = a => a.slice(0, 3).map(bare).join(', ') + (a.length > 3 ? ' …' : ''), some = p => h('b', { lang: 'ml' }, few(lettersOf(p, r.lines).main));
     const near = p => { const a = lettersOf(p, r.lines).near; return a.length ? ['(', h('b', { lang: 'ml', class: 'soft' }, few(a)), ') '] : []; };      // ന്മ (ണ്മ, ർമ്മ): the close letters, in their own gold (Libin)
     rhyme.hidden = !list.length; if (rhyme.hidden) return;
     if (list.length === 1) { const p = list[0]; rhyme.replaceChildren(h('p', {}, name(p) + ': ', some(p), ' ', near(p), h('span', {}, whereOf(p)))); return; }
@@ -331,7 +332,7 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     };
     const field = h('label', { class: 'field' }, h('span', {}, L.meaning), h('input', { type: 'text', lang: 'ml', autocomplete: 'off', spellcheck: 'false', value: meaning, placeholder: 'സൂര്യൻ, sun', oninput: e => { meaning = e.target.value.trim(); limit = 40; clearTimeout(wait); wait = setTimeout(draw, 200); } }));
     draw();
-    return [h('div', { class: 'need' }, /[LG]/.test(slot.pattern) && sign, slot.prasam && h('span', { class: 'chip' }, L.keepPrasam(slot.prasam.base))), field, out];
+    return [h('div', { class: 'need' }, /[LG]/.test(slot.pattern) && sign, slot.prasam && h('span', { class: 'chip' }, L.keepPrasam(bare(written(slot.prasam.base))))), field, out];
   };
   const placeSheet = (i, k) => {
     const units = r.lines[i].units, u = units[k], id = `${i}:${k}`, from = units.findIndex(x => x.word === u.word), to = units.findLastIndex(x => x.word === u.word) + 1, auto = readShloka(state.lines, { chosen: state.chosen, isWord }).lines[i].units[k];

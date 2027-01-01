@@ -2,21 +2,27 @@
 import { leave, pullable } from './sheet.js';
 import { land, slide } from './motion.js';
 import { aksharas, parts, key, isVowelLetter } from './text.js';
+import { joined, bare } from './letters.js';
 
 const ANY = () => ({ kind: 'any' });
-const fresh = () => ({ boxes: [ANY(), ANY()], open: true, starts: '', ends: '', contains: '', synonym: '', typed: '', last: '', close: '', pos: '', sort: 'common' });
+const fresh = () => ({ boxes: [ANY(), ANY()], open: true, starts: '', ends: '', contains: '', synonym: '', typed: '', last: '', close: '', pos: '', sort: 'common', near: null });
 export let state = fresh();
+const SHOWN = 3;                                               // close letters offered at once; the rest in a sheet
 let limit = 60, latest = null, turn = 0;
 const COMMON_SECOND = 'ത്ത ല്ല ന്ന ക്ഷ ണ്ട ക്ക ട്ട ര ന്ത സ്ത'.split(' ');
 
 const LETTER = { '': 'അ', 'ാ': 'ആ', 'ി': 'ഇ', 'ീ': 'ഈ', 'ു': 'ഉ', 'ൂ': 'ഊ', 'ൃ': 'ഋ', 'െ': 'എ', 'േ': 'ഏ', 'ൈ': 'ഐ', 'ൊ': 'ഒ', 'ോ': 'ഓ', 'ൗ': 'ഔ', 'ൌ': 'ഔ', '്': '്' };
-const vowelOf = t => LETTER[parts(t).sign] + parts(t).tail;
+/** The text of a box: an aksharam, in any box but the first also with the chillu, ർ, ം or ഃ before it. { own, a, base, sign, tail } */
+const read = t => { const own = /^[ംഃൺ-ൿ]?/.exec(t)[0], a = t.slice(own.length); return { own, a, ...parts(a) }; };
+const signed = t => /^\u00a0?[ംഃ]/.test(t) && 'sign';
+const letterOf = p => bare(p.own === 'ം' ? joined(p.own, p.base) : p.own + p.base);
+const vowelOf = t => LETTER[read(t).sign] + read(t).tail;
 
-/** What the boxes and filters ask of the engine. The second box is the prasam: it also brings the ർ and ം groups. */
+/** What the boxes and filters ask of the engine. The second box is the prasam: it also brings the close letters. near: the letters that are switched on, as long as the box asks for the same. */
 export function query(s = state) {
-  const f = { sort: s.sort, limit }, boxes = s.boxes.map(b => b.kind === 'exact' ? { exact: b.text } : b.kind === 'base' ? { base: parts(b.text).base } : b.kind === 'vowel' ? { vowel: parts(b.text).sign + parts(b.text).tail } : b.kind === 'koottu' ? { koottu: 1 } : { any: 1 });
-  const b = s.boxes[1], p = b?.text && parts(b.text);
-  if (p && !isVowelLetter(p.base) && (b.kind === 'base' || b.kind === 'exact' && !p.tail && p.sign !== '്')) { f.second = p.base + p.sign; f.exactVowel = b.kind === 'exact'; boxes[1] = { any: 1 }; }
+  const f = { sort: s.sort, limit }, boxes = s.boxes.map(b => b.kind === 'exact' ? { exact: b.text } : b.kind === 'base' ? { base: read(b.text).own + read(b.text).base } : b.kind === 'vowel' ? { vowel: read(b.text).sign + read(b.text).tail } : b.kind === 'koottu' ? { koottu: 1 } : { any: 1 });
+  const b = s.boxes[1], p = b?.text && read(b.text);
+  if (p && !isVowelLetter(p.base) && (b.kind === 'base' || b.kind === 'exact' && !p.tail && p.sign !== '്')) { f.second = p.own + p.base + p.sign; f.exactVowel = b.kind === 'exact'; boxes[1] = { any: 1, prasam: 1 }; if (s.near?.of === f.second + b.kind) f.near = s.near.ids; }
   if (boxes.some(x => !x.any)) f.boxes = s.open ? [...boxes, { rest: 1 }] : boxes;
   if (!s.open) f.count = boxes.length;
   if (s.boxes.some(x => x.weight)) { f.pattern = s.boxes.map(x => x.weight || '?').join(''); f.open = s.open; }
@@ -28,8 +34,9 @@ const isSet = s => Object.keys(query(s)).some(k => !['sort', 'limit'].includes(k
 
 export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, gloss, screen }, put) {
   const s = state, L = T.find, mark = w => w === 'G' ? '–' : w === 'L' ? '∪' : '·';
-  const face = b => b.kind === 'koottu' ? '?+?' : b.kind === 'vowel' ? '?+' + vowelOf(b.text) : b.kind === 'base' ? parts(b.text).base : b.kind === 'exact' ? b.text : '';
-  const only = (t, i) => i === 1 && !parts(t).tail && !isVowelLetter(parts(t).base) ? L.same(t) : L.exact(t);
+  const whole = t => { const p = read(t); return letterOf(p) + p.sign + p.tail; };
+  const face = b => b.kind === 'koottu' ? '?+?' : b.kind === 'vowel' ? '?+' + vowelOf(b.text) : b.kind === 'base' ? letterOf(read(b.text)) : b.kind === 'exact' ? whole(b.text) : '';
+  const only = (t, i) => i === 1 && !read(t).tail && !isVowelLetter(read(t).base) ? L.same(whole(t)) : L.exact(whole(t));
   const say = (b, i) => b.kind === 'any' ? L.any : b.kind === 'koottu' ? L.koottu : b.kind === 'vowel' ? L.vowel(vowelOf(b.text)) : b.kind === 'base' ? L.base(face(b)) : only(b.text, i);
 
   // ---------------------------------------------------------------- the boxes
@@ -41,7 +48,7 @@ export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, 
     row.style.gridTemplateColumns = s.open ? `repeat(${n},minmax(0,1fr)) 44px` : `repeat(${n > 6 ? 4 : n},minmax(0,1fr))`;
     row.className = 'boxes' + (n > 4 ? ' many' : '');
     row.replaceChildren(...s.boxes.map((b, i) => h('div', {},
-      h('button', { type: 'button', class: 'tile' + (b.kind === 'any' ? ' blank' : ''), 'aria-label': `${b.kind === 'any' ? i + 1 + '. ' : ''}${L.nth(i + 1)}: ${say(b, i)}`, onclick: () => boxSheet(i) }, b.kind === 'any' ? h('small', {}, L.nthShort(i + 1)) : h('span', { lang: 'ml' }, face(b))),
+      h('button', { type: 'button', class: 'tile' + (b.kind === 'any' ? ' blank' : ''), 'aria-label': `${b.kind === 'any' ? i + 1 + '. ' : ''}${L.nth(i + 1)}: ${say(b, i)}`, onclick: () => boxSheet(i) }, b.kind === 'any' ? h('small', {}, L.nthShort(i + 1)) : h('span', { lang: 'ml', class: signed(face(b)) }, face(b))),
       h('button', { type: 'button', class: 'beat' + (b.weight ? ' on' : ''), 'aria-label': `${L.nth(i + 1)}: ${b.weight === 'G' ? L.guru : b.weight === 'L' ? L.laghu : L.anyWeight}`, onclick: () => { b.weight = b.weight === 'L' ? 'G' : b.weight === 'G' ? '' : 'L'; update(); row.children[i].lastChild.focus(); } }, h('i', { class: b.weight || 'none' })))),
       s.open ? h('div', { class: 'rest', 'aria-hidden': 'true' }, '…') : '');
     lengths.replaceChildren(...[0, 2, 3, 4, 5, 6, 7, 8].map(k => h('button', { type: 'button', 'aria-pressed': k ? !s.open && n === k : s.open, onclick: () => {
@@ -85,16 +92,39 @@ export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, 
     latest = r; watchers.forEach(f => f(r)); drawFound();
   };
   const num = n => n.toLocaleString('en-IN');
+  // The close letters: each is a switch, in the row on the page and in the sheet. The words of all that are on stand in one list; with none on, the letter asked for comes back.
+  const ofNow = () => query(s).second + s.boxes[1].kind, asked = () => latest.letters[0].id, chosen = () => s.near?.of === ofNow() ? s.near.ids : [asked()];
+  const choose = async ids => { s.near = ids.length && (ids.length > 1 || ids[0] !== asked()) ? { of: ofNow(), ids } : null; await update(); };
+  const toggle = id => { const now = chosen(); return choose(now.includes(id) ? now.filter(x => x !== id) : [...now, id]); };
+  const letterButton = (l, on, tap) => h('button', { type: 'button', 'data-id': l.id, 'aria-pressed': String(on), 'aria-label': `${l.letter}: ${L.words(num(l.total), l.total)}`, onclick: tap }, h('b', { lang: 'ml', class: signed(l.letter) }, bare(l.letter)), h('span', {}, num(l.total)));
+  /** The row on the page: the letter asked for, the nearest ones, and a few others that are on. The rest are in the sheet, so that the words stay near. */
+  const drawNear = r => {
+    if (!(r.letters?.length > 1)) return '';
+    const more = r.letters.filter((l, n) => n > SHOWN && l.on).slice(0, SHOWN), few = r.letters.filter((l, n) => n <= SHOWN || more.includes(l)), rest = r.letters.filter(l => !few.includes(l)), on = rest.filter(l => l.on).length;
+    return h('div', { class: 'alike', role: 'group', 'aria-label': L.near }, few.map(l => letterButton(l, l.on, async () => { await toggle(l.id); (out.querySelector(`.alike [data-id="${l.id}"]`) || out.querySelector('.alike button'))?.focus({ preventScroll: true }); })),
+      rest.length > 0 && h('button', { type: 'button', class: 'more' + (on ? ' some' : ''), 'aria-label': L.moreLetters(rest.length, on), onclick: nearSheet }, L.moreNear(rest.length), on > 0 && h('span', {}, `✓ ${on}`)));
+  };
+  /** All close letters, in groups. A tap on the name of a group takes all of it, or leaves all of it. */
+  function nearSheet() {
+    const all = latest.letters, list = h('div', { class: 'kinds-of' });
+    const paint = () => { const on = chosen(); for (const b of list.querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', String(on.includes(b.dataset.id))); for (const b of list.querySelectorAll('.all-of')) { const ids = b.dataset.ids.split(' '), n = ids.filter(x => on.includes(x)).length; b.setAttribute('aria-pressed', n === ids.length ? 'true' : n ? 'mixed' : 'false'); } };
+    list.append(h('div', { class: 'alike' }, letterButton(all[0], false, () => { toggle(all[0].id); paint(); })), ...['before', 'nasal', 'after', 'other'].map(k => [k, all.filter((l, n) => n && l.kind === k)]).filter(([, x]) => x.length).map(([k, x]) => {
+      const ids = x.map(l => l.id), name = h('button', { type: 'button', class: 'all-of', 'data-ids': ids.join(' '), onclick: () => { const now = chosen(); choose(ids.every(i => now.includes(i)) ? now.filter(i => !ids.includes(i)) : [...new Set([...now, ...ids])]); paint(); } }, h('i', {}), h('span', {}, L.kinds[k]));
+      return h('section', {}, name, h('div', { class: 'alike', role: 'group', 'aria-label': L.kinds[k] }, x.map(l => letterButton(l, false, () => { toggle(l.id); paint(); }))));
+    }));
+    paint();
+    const d = sheet(L.near, h('p', { class: 'hint' }, L.nearTip), list);
+    d.addEventListener('close', () => out.querySelector('.alike .more')?.focus({ preventScroll: true }));
+  }
   const drawFound = () => {
     const r = latest, rows = [];
     if (!r) return;
-    if (!r.total) return out.replaceChildren(h('div', { class: 'empty' }, h('p', {}, r.unknown ? L.unknown(s.synonym) : r.noSynonyms ? L.noSynonyms(s.synonym) : L.none), !r.unknown && !r.noSynonyms && h('p', {}, L.noneTip)));
-    const b = s.boxes[1], base = b?.text ? parts(b.text).base : '';
-    out.replaceChildren(
+    const near = drawNear(r);
+    if (!r.total) return out.replaceChildren(near, h('div', { class: 'empty' }, h('p', {}, r.unknown ? L.unknown(s.synonym) : r.noSynonyms ? L.noSynonyms(s.synonym) : L.none), !r.unknown && !r.noSynonyms && !near && h('p', {}, L.noneTip)));
+    out.replaceChildren(near,
       h('div', { class: 'tally' }, h('strong', { role: 'status' }, L.words(num(r.total), r.total)), h('button', { type: 'button', class: 'link', onclick: () => { s.sort = s.sort === 'common' ? 'order' : 'common'; update(); } }, s.sort === 'order' ? L.order : s.synonym ? L.closest : L.common)),
-      ...r.groups.flatMap(g => [g.before && h('h2', {}, g.before === 'chillu' ? L.beforeChillu(base) : L.before(g.before, base), h('small', {}, num(g.total))),
-        h('ul', {}, g.words.map(w => { const e = h('span', {}); rows.push([w.key, e]); return h('li', {}, link(w.key, h('b', {}, w.key), e)); })),
-        g.total > g.words.length && h('button', { type: 'button', class: 'link', onclick: () => { limit += 200; update(true); } }, L.next(num(g.total - g.words.length)))]).filter(Boolean));
+      h('ul', {}, r.words.map(w => { const e = h('span', {}); rows.push([w.key, e]); return h('li', {}, link(w.key, h('b', {}, w.key), e)); })),
+      r.total > r.words.length ? h('button', { type: 'button', class: 'link', onclick: () => { limit += 200; update(true); } }, L.next(num(r.total - r.words.length))) : '');
     fill(rows);
   };
   const fill = rows => {
@@ -112,10 +142,11 @@ export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, 
 
   // ---------------------------------------------------------------- sheets
   const sheet = (title, ...kids) => {
-    const done = h('button', { type: 'button', class: 'button go', onclick: () => leave(d) }, L.done);
+    const done = h('button', { type: 'submit', class: 'button go' }, L.done), before = JSON.stringify(s);
     const tell = r => { done.textContent = r ? L.show(num(r.total), r.total) : L.done; };
-    const d = h('dialog', { class: 'sheet', 'aria-label': title, onclick: e => { if (e.target === d) leave(d); }, onclose: () => { watchers.delete(tell); d.remove(); free(); } },
-      h('div', { class: 'in' }, h('span', { class: 'grip', 'aria-hidden': 'true' }), h('div', { class: 'head' }, h('h2', {}, title), h('button', { type: 'button', class: 'icon', 'aria-label': L.close, onclick: () => leave(d) }, icon('cross'))), ...kids, done));
+    const d = h('dialog', { class: 'sheet', 'aria-label': title, onclick: e => { if (e.target === d) leave(d); }, onclose: () => { watchers.delete(tell); d.remove(); free(); if (out.isConnected && JSON.stringify(s) !== before) screen.scrollTop = 0; } },      // a new answer shows from its beginning
+      h('form', { class: 'in', onsubmit: e => { e.preventDefault(); document.activeElement?.blur(); leave(d); } },      // Enter on the keyboard is ശരി
+        h('span', { class: 'grip', 'aria-hidden': 'true' }), h('div', { class: 'head' }, h('h2', {}, title), h('button', { type: 'button', class: 'icon', 'aria-label': L.close, onclick: () => leave(d) }, icon('cross'))), ...kids, done));
     watchers.add(tell); tell(latest);
     document.body.append(pullable(d)); d.showModal();
     const free = hold(() => leave(d));
@@ -125,17 +156,17 @@ export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, 
 
   function boxSheet(i) {
     const b = s.boxes[i], list = h('div', { class: 'ways' });
-    const input = h('input', { type: 'text', lang: 'ml', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, placeholder: 'ക്ഷ, മ്മ, നി', 'aria-label': L.nth(i + 1), value: b.text || '' });
+    const input = h('input', { type: 'text', lang: 'ml', enterkeyhint: 'search', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, placeholder: 'ക്ഷ, മ്മ, നി', 'aria-label': L.nth(i + 1), value: b.text || '' });
     const set = (kind, text = b.text) => { b.kind = kind; b.text = text; draw(); update(); };
     const take = text => {
-      const a = aksharas(key(text))[0];
+      const k = key(text), a = aksharas(k)[0];
       if (!a) return set('any', '');
-      const letter = isVowelLetter(parts(a).base);
-      set(letter ? 'exact' : ['exact', 'base', 'vowel'].includes(b.kind) ? b.kind : i === 1 ? 'base' : 'exact', a);
+      const letter = isVowelLetter(parts(a).base), own = i && !letter && /^[ംഃൺ-ൿ]$/.test(k[k.indexOf(a) - 1] || '') ? k[k.indexOf(a) - 1] : '';      // ൾക്ക: what is before the letter belongs to it
+      set(letter ? 'exact' : ['exact', 'base', 'vowel'].includes(b.kind) ? b.kind : i === 1 ? 'base' : 'exact', own + a);
     };
     const draw = () => {
-      const p = b.text ? parts(b.text) : null, con = p && !isVowelLetter(p.base);
-      const ways = [con && ['base', L.base(p.base), L.like(['', 'ാ', 'ി', 'ു', 'േ'].map(v => p.base + v).join(' '))], p && ['exact', only(b.text, i)], con && ['vowel', L.vowel(vowelOf(b.text)), L.like(['ക', 'ദ', 'മ്മ', 'സ്ഥ'].map(c => c + p.sign + p.tail).join(' '))], ['koottu', L.koottu, L.like('ക്ഷ ത്ത ന്ദ്ര')], ['any', L.any]].filter(Boolean);
+      const p = b.text ? read(b.text) : null, c = p && letterOf(p), con = p && !isVowelLetter(p.base);
+      const ways = [con && ['base', L.base(c), L.like(['', 'ാ', 'ി', 'ു', 'േ'].map(v => c + v).join(' '))], p && ['exact', only(b.text, i)], con && ['vowel', L.vowel(vowelOf(b.text)), L.like(['ക', 'ദ', 'മ്മ', 'സ്ഥ'].map(x => x + p.sign + p.tail).join(' '))], ['koottu', L.koottu, L.like('ക്ഷ ത്ത ന്ദ്ര')], ['any', L.any]].filter(Boolean);
       list.replaceChildren(...ways.map(([k, t, eg]) => h('label', {}, h('input', { type: 'radio', name: 'way', checked: b.kind === k, onchange: () => { if (k === 'any' || k === 'koottu') input.value = ''; set(k, k === 'any' || k === 'koottu' ? '' : b.text); } }), h('span', {}, t, eg && h('small', {}, eg)))));
     };
     input.addEventListener('input', () => take(input.value));
@@ -145,7 +176,7 @@ export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, 
   }
 
   function moreSheet() {
-    const field = n => h('label', { class: 'field' }, h('span', {}, L[n]), h('input', { type: 'text', lang: 'ml', autocomplete: 'off', spellcheck: false, value: s[n], placeholder: { starts: 'മഴ', ends: 'മാല', contains: 'ചന്ദ്ര', synonym: 'സൂര്യൻ, sun', typed: '?ക്ഷ@*' }[n], oninput: e => { s[n] = e.target.value.trim(); clearTimeout(field.t); field.t = setTimeout(update, 180); } }));
+    const field = n => h('label', { class: 'field' }, h('span', {}, L[n]), h('input', { type: 'text', lang: 'ml', enterkeyhint: 'search', autocomplete: 'off', spellcheck: false, value: s[n], placeholder: { starts: 'മഴ', ends: 'മാല', contains: 'ചന്ദ്ര', synonym: 'സൂര്യൻ, sun', typed: '?ക്ഷ@*' }[n], oninput: e => { s[n] = e.target.value.trim(); clearTimeout(field.t); field.t = setTimeout(update, 180); } }));
     const part = (t, x) => h('fieldset', {}, h('legend', {}, t), x), set = n => v => { s[n] = v; update(); };
     const typed = field('typed'); typed.classList.add('wide'); typed.append(h('small', {}, L.typedTip));
     sheet(L.more, h('div', { class: 'fields' }, field('starts'), field('ends'), field('contains'), field('synonym'), typed),

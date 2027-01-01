@@ -24,7 +24,7 @@
 html{font-size:calc(16px*var(--size,1)*var(--grow));-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
 body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
 /* svh is the height with the browser's own bars showing. Some phones with the address bar at the bottom report a taller page, which put the tabs behind that bar. --vh is smaller only while the keyboard is up. */
-#app{position:fixed;inset:0 0 auto;height:var(--vh,100%);height:min(100svh,var(--vh,100svh));display:flex;flex-direction:column}
+#app{position:fixed;inset:var(--up,0) 0 auto;height:var(--vh,100%);height:min(100svh,var(--vh,100svh));display:flex;flex-direction:column}
 #screen{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;outline:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .page{max-width:680px;margin:0 auto;padding:0 20px 28px}
 button,input,textarea{font:inherit;color:inherit}
@@ -221,6 +221,20 @@ textarea{width:100%;min-height:104px;margin:10px 0;padding:12px 14px;border:2px 
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:5px 10px 1px 16px;border-radius:16px 16px 16px 6px;background:var(--pick);font-size:1rem;line-height:1.4}
 .chip svg{width:18px;height:18px;flex:none;margin-top:-4px;color:var(--mute)}
 .chip.more{background:none;border:2px solid var(--under);padding-inline:16px}
+.alike{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px}
+.alike button{display:inline-flex;align-items:baseline;gap:8px;min-height:44px;padding:7px 14px 1px;border:2px solid var(--under);border-radius:18px 18px 18px 6px;color:var(--ink);line-height:1.4}
+.alike b{font-size:1.1875rem}
+.alike .sign,.boxes .tile .sign{display:inline-block;text-indent:-.28em}
+.alike span{color:var(--soft)}
+.alike .more{color:var(--soft)}
+.alike [aria-pressed=true],.alike .some{border-color:var(--num);background:var(--pick)}
+.kinds-of .alike{padding-top:8px}
+.all-of{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin-top:14px;text-align:start;font-size:1.0625rem;font-weight:700}
+.all-of span{padding-top:5px}
+.all-of i{display:grid;place-items:center;width:22px;height:22px;flex:none;border:2px solid var(--under);border-radius:7px 7px 7px 3px}
+.all-of[aria-pressed=true] i,.all-of[aria-pressed=mixed] i{border-color:var(--num);background:var(--num)}
+.all-of[aria-pressed=true] i::after{content:"";width:5px;height:10px;margin-top:-3px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.all-of[aria-pressed=mixed] i::after{content:"";width:10px;height:2.5px;background:var(--bg)}
 .tally{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px}
 .tally strong{font-size:1.1875rem}
 .found h2{display:flex;justify-content:space-between;gap:12px;padding:26px 0 4px;font-size:1.0625rem;font-weight:700}

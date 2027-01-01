@@ -201,7 +201,7 @@ function searching(put) {
   if (!route.word) {
     results = null;
     const old = store.recent().slice(0, 12);
-    return put(h('div', { class: 'page' }, opening(), h('p', { class: 'recent quiet' }, T.tip), old.length && h('section', { class: 'recent' }, h('h2', {}, T.recent), h('ul', {}, old.map(w => h('li', {}, link(w)))))));
+    return put(h('div', { class: 'page' }, opening(), h('p', { class: 'recent quiet' }, T.tip), old.length > 0 && h('section', { class: 'recent' }, h('h2', {}, T.recent), h('ul', {}, old.map(w => h('li', {}, link(w)))))));
   }
   if (state !== 'ready' && state !== 'early') { results = null; return put(h('div', { class: 'page' }, opening())); }
   if (results?.typed === route.word) put(drawResults(results));
@@ -572,7 +572,7 @@ function apply() {
 night.addEventListener('change', apply);
 // Keeps the search bar above the keyboard on phones that lay the keyboard over the page.
 const view = window.visualViewport;
-if (view) { const fit = () => root.style.setProperty('--vh', view.height + 'px'); view.addEventListener('resize', fit); fit(); }
+if (view) { const fit = () => { root.style.setProperty('--vh', view.height + 'px'); root.style.setProperty('--up', (view.scale < 1.05 ? Math.max(0, view.offsetTop) : 0) + 'px'); }; view.addEventListener('resize', fit); view.addEventListener('scroll', fit); fit(); }      // --up: some browsers also push the page up, and its beginning out of sight
 
 route = readRoute();
 if (route.name === 'search' && !route.word) route = { name: 'home' };

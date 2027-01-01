@@ -1,6 +1,6 @@
 // Keeps the whole dictionary on the device. offline.json (written by tools/offline.py) lists every file with its hash.
 // A file is stored under its hash, so an update downloads only what changed, and one version never mixes with another.
-const VERSION = '1e1326f067f6';
+const VERSION = '062ece4489d9';
 const CACHE = 'porul-files', LIST = 'porul-list-' + VERSION;
 const base = new URL('./', self.location).href;
 const at = (path, hash) => `${base}${path}?h=${hash}`;

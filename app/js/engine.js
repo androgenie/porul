@@ -2,9 +2,10 @@
 //   const e = new Engine();
 //   e.add('datuk', wordsTsv, usageTsv); ...; e.finish();
 //   e.suggest('വീട്') / e.suggest('veedu')    search as you type
-//   e.find({ second: 'ക്ഷ', pattern: '–∪–' })   find words by letters, sound and rhythm
+//   e.find({ second: 'ൾക്ക', pattern: '–∪–' })  find words by letters, sound and rhythm
 //   e.page('കർമ്മം')                          which words share a page, and which are only linked
-import { key, looseKey, parts, second, joined, undouble, isKoottaksharam, isVowelLetter, sortKey } from './text.js';
+import { key, looseKey, isVowelLetter, isKoottaksharam, sortKey } from './text.js';
+import { second, exactOf, closeOf, spell, written, joined, apart, kindOf, withNasal, isJoined, soundedBefore } from './letters.js';
 import { split, weights, fits, readPattern, matchPattern } from './metre.js';
 import { fitsSlot } from './slot.js';
 import { roman, foldWord, foldsOf, distance } from './manglish.js';
@@ -107,11 +108,13 @@ export class Engine {
   // -------------------------------------------------------------- other spellings, verb pairs, long and short vowels
   prepareSpellings() { this.finishJob('spellings'); }
   // Kept by a number made from the loose spelling, not by its letters, which would take 20 MB. spellings() checks the letters.
+  // spelt: the words that spell() writes otherwise, for Home search and for starts with, ends with and contains.
   *_spellings() {
-    this.loose = new Map();
+    this.loose = new Map(); this.spelt = new Map();
     for (let i = 0; i < this.keys.length; i++) {
       if (i % 500 === 499) yield;
-      const k = this.keys[i];
+      const k = this.keys[i], s = spell(k);
+      if (s !== k) this.spelt.set(i, s);
       if (!MAY_VARY.test(k)) continue;
       const l = looseKey(k);
       if (l !== k) add(this.loose, numberOf(l), i);
@@ -122,6 +125,19 @@ export class Engine {
     const l = looseKey(k), own = this.id.get(l), out = [].concat(this.loose.get(numberOf(l)) ?? NONE).filter(i => looseKey(this.keys[i]) === l);
     if (own !== undefined) out.push(own);
     return out.filter(i => this.keys[i] !== k).sort((a, b) => this.rank[b] - this.rank[a]);
+  }
+  /** A word as it was typed, or else the commonest one that is the same word in another spelling (കൽപന: കല്പന). */
+  known(k) {
+    const i = this.id.get(k); if (i !== undefined) return i;
+    return this.spellings(k)[0] ?? this.speltLike(k, (w, s) => w === s).sort((a, b) => this.rank[b] - this.rank[a])[0];
+  }
+  /** Words for which test(word, k) holds when both are in the agreed spelling. Those where it already holds as they are written need not be here. */
+  speltLike(k, test) {
+    this.prepareSpellings();
+    const s = spell(k), out = [], own = this.id.get(s);
+    for (const [i, w] of this.spelt) if (test(w, s)) out.push(i);
+    if (own !== undefined && s !== k && test(s, s)) out.push(own);
+    return out;
   }
   /** ഹിംസിക്കുന്നു <-> ഹിംസിക്കുക, തരുന്നു <-> തരിക */
   verbPair(k) {
@@ -173,15 +189,19 @@ export class Engine {
     const i0 = this.id.get(k);
     if (i0 !== undefined) add(i0, 'exact');
     for (const i of this.spellings(k)) add(i, 'spelling');
+    for (const i of this.speltLike(k, (w, s) => w === s)) add(i, 'spelling');
     for (const i of this.verbPair(k)) add(i, 'verb');
     // while typing, വീട് may still become വീട്ടിൽ, and അവന may become അവൻ
     const by = (a, b) => this.rank[b] - this.rank[a] || this.place[a] - this.place[b];
-    for (const i of this.startingWith(k).sort(by)) add(i, 'starts');
+    // and a beginning may be spelled otherwise than the word is: തൽകാ, സങ്ഗീ
+    const s = spell(k), starts = [...this.startingWith(k), ...(s !== k ? this.startingWith(s) : NONE), ...this.speltLike(k, (w, s) => w.startsWith(s))];
+    for (const i of starts.sort(by)) add(i, 'starts');
     const bare = k.replace(/്$/, ''), chillu = TO_CHILLU[bare.slice(-1)];
     if (chillu && out.length < limit) for (const i of this.startingWith(bare.slice(0, -1) + chillu).sort(by).slice(0, limit)) add(i, 'starts');
     if (out.length < limit && k.length > 2) {
       const more = [];
-      for (let i = 0; i < this.keys.length; i++) if (this.keys[i].includes(k, 1)) more.push(i);
+      for (let i = 0; i < this.keys.length; i++) if (this.keys[i].includes(k, 1) || s !== k && this.keys[i].includes(s, 1)) more.push(i);
+      more.push(...this.speltLike(k, (w, s) => w.includes(s, 1)));
       for (const i of more.sort(by).slice(0, limit)) add(i, 'inside');
     }
     return out;
@@ -223,9 +243,9 @@ export class Engine {
   // -------------------------------------------------------------- find words
   prepareFind() { this.finishJob('find'); }
   *_rhythm() { this.prepareFind(); let n = 0; for (const i of this.singles) { this.weights(i); if (++n % 500 === 0) yield; } }
+  // letters: every letter that stands second in some word, by its id: { id, ids: the words, letter: as most of them write it, from: [what is before it, its consonants], close }
   *_find() {
-    this.bySecond = new Map(); this.singles = [];
-    const put = (m, i) => { const l = this.bySecond.get(m); l ? l.push(i) : this.bySecond.set(m, [i]); };
+    this.letters = new Map(); this.byClose = new Map(); this.singles = [];
     let n = 0;
     for (const i of this.order) {
       if (++n % 500 === 0) yield;
@@ -233,50 +253,41 @@ export class Engine {
       this.singles.push(i);
       const s = second(this.aksharas(i));
       if (!s) continue;
-      put(s.base, i);
-      if (s.before && s.joined !== s.base) put(s.joined, i);
-      if (s.before === 'ർ' && undouble(s.base) !== s.base) put(undouble(s.base), i);
+      let l = this.letters.get(s.id);
+      if (!l) this.letters.set(s.id, l = { id: s.id, ids: [], forms: new Map() });
+      l.ids.push(i);
+      const form = s.own + '|' + s.base; l.forms.set(form, (l.forms.get(form) || 0) + 1);
     }
+    for (const l of this.letters.values()) {
+      l.from = [...l.forms].sort((a, b) => b[1] - a[1])[0][0].split('|'); l.letter = shown(...l.from); l.close = closeOf(...l.from); delete l.forms;
+      for (const c of l.close) add(this.byClose, c, l);
+    }
+  }
+  /** The letter asked for and the close ones, nearest first, each with its group (kindOf); those with fewer than ten words later, so that ത്ല with its one word does not stand before ത്ത. [{ id, letter, ids }] */
+  closeLetters({ own, base, id }) {
+    const from = [own, base], all = new Set(closeOf(own, base).flatMap(c => this.byClose.get(c) ?? NONE)), me = this.letters.get(id), nasal = this.letters.get(withNasal(own, base)); all.delete(me); all.delete(nasal);
+    return [{ id, letter: shown(own, base), ids: me?.ids || NONE, kind: '' }, ...[...all].map(l => [apart(from, l.from) + (l.ids.length < 10 ? 1 : 0), l]).sort((a, b) => a[0] - b[0] || b[1].ids.length - a[1].ids.length).map(([, l]) => ({ ...l, kind: kindOf(from, l.from) })), ...nasal ? [{ ...nasal, kind: 'nasal' }] : []];
   }
 
   /**
-   * f: { second, exactVowel, boxes, typed (wildcards), starts, ends, contains, count | min | max, last: 'L'|'G', pattern, open (the word may go on after the pattern),
+   * f: { second, near, exactVowel, boxes, typed (wildcards), starts, ends, contains, count | min | max, last: 'L'|'G', pattern, open (the word may go on after the pattern),
    *      chillu, anusvaram, pos, only: Set or Map of keys, score: Map of key to number (highest first, unless sort is 'order'), source, phrases, sort: 'common'|'order', limit }
-   * Returns { total, groups: [{ before, total, words }] }. before is '' for the main group, or ർ ം ഃ or 'chillu'
-   * for words where that letter stands before the second akshara; they are shown below the main group.
+   * Returns { total, words }. With second also letters: [{ id, letter, total, kind, on }], the letter asked for and then the close ones that have words, nearest first. near: the ids of the letters whose words are wanted, all in one list; without it only the one asked for. on: its words are in the list.
    */
   find(f) {
     this.prepareFind();
-    let pool = this.singles, sec = null;
-    if (f.phrases) pool = Array.from(this.order);
+    const src = f.source ? 1 << SOURCES.indexOf(f.source) : 0, tests = this.tests(f), out = {};
+    const pass = i => (!src || this.src[i] & src) && tests.every(t => t(i));
+    let found;
     if (f.second) {
-      sec = readSecond(f.second);
-      const has = m => this.bySecond.get(m) || NONE;
-      pool = sec.before ? has(sec.joined) : [...new Set([...has(sec.base), ...(undouble(sec.base) !== sec.base ? has(undouble(sec.base)) : NONE)])];
-    }
-    const tests = this.tests(f), groups = new Map();
-    const src = f.source ? 1 << SOURCES.indexOf(f.source) : 0;
-    for (const i of pool) {
-      if (src && !(this.src[i] & src)) continue;
-      let g = '';
-      if (sec) {
-        const s = second(this.aksharas(i));
-        if (f.exactVowel && s.sign !== sec.sign) continue;
-        if (s.joined === sec.joined) g = '';
-        else if (sec.before || !s.before) continue;
-        else if (s.before === 'ർ' ? undouble(s.base) === undouble(sec.base) : s.base === sec.base) g = 'ംഃർ'.includes(s.before) ? s.before : 'chillu';
-        else continue;
-      }
-      if (!tests.every(t => t(i))) continue;
-      groups.has(g) ? groups.get(g).push(i) : groups.set(g, [i]);
-    }
+      const sec = readSecond(f.second, tailOf(f.boxes?.[0])), list = this.closeLetters(sec).map(l => ({ ...l, ids: l.ids.filter(i => (!f.exactVowel || second(this.aksharas(i)).sign === sec.sign) && pass(i)) }));
+      const on = list.filter(l => f.near?.includes(l.id)); if (!on.length) on.push(list[0]);
+      found = on.flatMap(l => l.ids);                                  // no word has two of the letters
+      out.letters = list.filter((l, n) => !n || on.includes(l) || l.ids.length).map(l => ({ id: l.id, kind: l.kind, on: on.includes(l), letter: l.letter + (f.exactVowel ? sec.sign : ''), total: l.ids.length }));
+    } else found = (f.phrases ? Array.from(this.order) : this.singles).filter(pass);
     const near = i => f.score.get(this.keys[i]) || 0;
     const cmp = f.sort === 'order' ? (a, b) => this.place[a] - this.place[b] : f.score ? (a, b) => near(b) - near(a) || this.rank[b] - this.rank[a] : (a, b) => this.rank[b] - this.rank[a] || this.place[a] - this.place[b];
-    const out = ['', 'ർ', 'ം', 'ഃ', 'chillu'].filter(g => groups.has(g)).map(g => {
-      const ids = groups.get(g).sort(cmp);
-      return { before: g, total: ids.length, words: ids.slice(0, f.limit || 200).map(i => ({ id: i, key: this.keys[i] })) };
-    });
-    return { total: out.reduce((n, g) => n + g.total, 0), groups: out };
+    return { ...out, total: found.length, words: found.sort(cmp).slice(0, f.limit || 200).map(i => ({ id: i, key: this.keys[i] })) };
   }
 
   /** Words for a place in a shloka (slot.js), common ones first. */
@@ -292,14 +303,17 @@ export class Engine {
     const t = [], K = this.keys;
     if (f.pos) t.push(i => this.flags[i] & FLAG[f.pos]);
     if (f.only) t.push(i => f.only.has(K[i]));
-    if (f.starts) { const s = key(f.starts); t.push(i => K[i].startsWith(s)); }
-    if (f.contains) { const s = key(f.contains); t.push(i => K[i].includes(s)); }
+    // Starts with, contains, ends with: as written, or when both are in the agreed spelling (തൽകാ finds തത്കാലം)
+    if (f.starts || f.contains || f.ends) this.prepareSpellings();
+    const spelt = i => this.spelt.get(i) ?? K[i], either = (q, test) => { const k = key(q), s = spell(k); t.push(i => test(K[i], k) || (s !== k || this.spelt.has(i)) && test(spelt(i), s, true)); };
+    if (f.starts) either(f.starts, (w, s) => w.startsWith(s));
+    if (f.contains) either(f.contains, (w, s) => w.includes(s));
     if (f.ends) {
-      // whole aksharas only: നം does not find അന്നം. But പൊന്മാല is also written പൊൻമാല, so മാല finds it
-      const s = key(f.ends), open = s[0] === 'മ' && split(s).length > 1;
-      t.push(i => {
-        const k = K[i], n = k.length - s.length;
-        return k.endsWith(s) && (k[n - 1] !== '്' || (open && /[നണലള]/.test(k[n - 2])));
+      // whole aksharams only: നം does not find അന്നം. But പൊന്മാല is also written പൊൻമാല, so മാല finds it
+      const open = key(f.ends)[0] === 'മ' && split(key(f.ends)).length > 1;
+      either(f.ends, (w, s, respelt) => {
+        const n = w.length - s.length, before = w[n - 1];
+        return w.endsWith(s) && (respelt ? before !== '്' : before !== '്' || open && /[നണലള]/.test(w[n - 2]));
       });
     }
     if (f.chillu) t.push(i => /[ൺ-ൿ]$/.test(K[i]));
@@ -315,35 +329,55 @@ export class Engine {
   }
 }
 
-/** 'മ്മ', 'ക്ഷി', 'ർമ്മ', 'ംഗ' -> the second akshara asked for */
-export function readSecond(s) {
-  const m = /^([ംഃൺ-ൿ]?)(.+)$/.exec(key(s)), p = parts(split(m[2], false)[0] || m[2]);
-  return { before: m[1], base: p.base, sign: p.sign, joined: joined(m[1], p.base) };
+/** A letter as people write it, for a button: ൽക്ക, ങ്ഗ */
+const shown = (own, base) => own === 'ം' ? joined(own, base) : written(own + base);
+/** 'മ്മ', 'ക്ഷി', 'ർമ്മ', 'ംഗ' -> the second aksharam asked for. first: a chillu or ം that the first box ends in (കൽ + പ is ൽപ) */
+export function readSecond(s, first = '') {
+  const b = readBox({ exact: key(s) }, first);
+  return { own: b.own, base: b.base, sign: b.sign || '', id: b.id };
 }
 
-// ---------------------------------------------------------------- akshara boxes and wildcards
+// ---------------------------------------------------------------- aksharam boxes and wildcards
+// A letter may begin with the chillu, ർ, ം or ഃ before it: ൾക്ക, ?ൾക്ക@*
 // Typed:  ? any akshara   * any number   ക്ഷ@ this consonant, any vowel   #ി any consonant with this vowel   & any koottaksharam
 export function readBoxes(b) {
-  if (Array.isArray(b)) return [b];
+  if (Array.isArray(b)) return [link(b)];
   const s = key(b.replace(/[*?]/g, c => c === '*' ? '\ue001' : '\ue000'));
-  const re = /\ue000|\ue001|&|[ക-ഺ](?:്[ക-ഺ])*@|#(?:[ാ-ൌൗ]|്)?[ംഃൺ-ൿ]*|(?:[അ-ഔൠൡ]|[ക-ഺ](?:്[ക-ഺ])*(?:[ാ-ൌൗ]|്)?)[ംഃൺ-ൿ]*/g;
+  const re = /\ue000|\ue001|&|[ംഃൺ-ൿ]?[ക-ഺ](?:്[ക-ഺ])*@|#(?:[ാ-ൌൗ]|്)?[ംഃൺ-ൿ]*|(?:[അ-ഔൠൡ]|[ംഃൺ-ൿ]?[ക-ഺ](?:്[ക-ഺ])*(?:[ാ-ൌൗ]|്)?)[ംഃൺ-ൿ]*/g;
   const out = (s.match(re) || []).map(t => t === '\ue000' ? { any: 1 } : t === '\ue001' ? { rest: 1 } : t === '&' ? { koottu: 1 }
     : t.endsWith('@') ? { base: t.slice(0, -1) } : t[0] === '#' ? { vowel: t.slice(1) } : { exact: t });
   const n = out.length, z = out[n - 1], y = out[n - 2];
   if (n > 1 && z.exact && /്$/.test(z.exact) && (y.exact || y.vowel !== undefined || y.base)) {         // ?ഹത് : three boxes or two
     const tail = z.exact;
-    return [out, [...out.slice(0, -2), y.exact ? { exact: y.exact + tail } : y.base ? { base: y.base, end: tail } : { vowel: y.vowel + tail }]];
+    return [link(out), link([...out.slice(0, -2), y.exact ? { exact: y.exact + tail } : y.base ? { base: y.base, end: tail } : { vowel: y.vowel + tail }])];
   }
-  return [out];
+  return [link(out)];
 }
-function fitsBox(a, b) {
-  if (b.any) return true;
-  if (b.exact) return a === b.exact;
-  const m = /^((?:[അ-ഔൠൡ]|[ക-ഺ](?:്[ക-ഺ])*))(.*)$/.exec(a);
-  if (!m || isVowelLetter(m[1])) return false;
-  if (b.koottu) return isKoottaksharam(m[1]);
-  if (b.base) return m[1] === b.base && (!b.end || m[2].endsWith(b.end));
-  return m[2] === b.vowel;
+// What a box asks for, ready to compare: base and id (the letter with what is before it), after: all that follows the consonants, split into sign and tail where it is no more than that.
+const AFTER = /^([ാ-ൌൗ്]?)([ംഃൺ-ൿ]*)$/, known = new Map();
+const look = t => { const m = /^([ംഃൺ-ൿ]?)([അ-ഔൠൡ]|[ക-ഺ](?:്[ക-ഺ])*)(.*)$/.exec(t), r = m && AFTER.exec(m[3]); return m && { own: m[1], base: m[2], after: m[3], sign: r ? r[1] : null, tail: r ? r[2].slice(-1) : '' }; };
+const seen = a => { let x = known.get(a); if (x === undefined) known.set(a, x = look(a)); return x; };
+const tailOf = b => /[ംഃൺ-ൿ]$/.exec(b?.exact || b?.vowel || '')?.[0] || '';
+function readBox(b, before) {
+  if (b.vowel !== undefined) { const r = AFTER.exec(b.vowel); return { ...b, after: b.vowel, sign: r ? r[1] : null, tail: r ? r[2].slice(-1) : '' }; }
+  const x = (b.exact || b.base) && look(b.exact || b.base); if (!x) return b;
+  const own = x.own || before;
+  return { ...x, ...b, base: x.base, own, id: isVowelLetter(x.base) ? '' : exactOf(own, x.base) };
+}
+const link = list => list.reduce((out, b) => [...out, readBox(b, tailOf(out.at(-1)))], []);
+/** Does aksharam i of a word fit box j? A chillu, ർ, ം or ഃ at the end of an aksharam may be written with either one (കൽ-പന, ക-ല്പന), so where the next box asks for a letter it is compared there. */
+function fitsBox(a, i, b, j) {
+  const x = b[j], w = seen(a[i]), own = i ? seen(a[i - 1])?.tail || '' : '';
+  if (x.any) return true;
+  if (!w || x.after === undefined && x.exact) return a[i] === x.exact;
+  if (x.koottu) return !!isJoined(own, w.base);
+  if (x.base ? x.id ? isVowelLetter(w.base) || exactOf(own, w.base) !== x.id : w.base !== x.base : isVowelLetter(w.base)) return false;
+  if (x.exact === undefined && x.vowel === undefined) return !x.end || w.after.endsWith(x.end);
+  if (w.after === x.after) return true;
+  const next = b[j + 1], asks = next && (next.id || next.koottu || next.prasam), y = i + 1 < a.length && seen(a[i + 1]);
+  if (!y || x.sign === null || w.sign !== x.sign || w.tail && x.tail) return false;
+  if (w.tail) return !!asks;
+  return isKoottaksharam(y.base) && (asks ? exactOf(x.tail, y.base.slice(2)) === exactOf('', y.base) : soundedBefore(y.base) === x.tail);
 }
 export function matchBoxes(a, b, i = 0, j = 0) {
   for (; j < b.length; i++, j++) {
@@ -351,7 +385,7 @@ export function matchBoxes(a, b, i = 0, j = 0) {
       for (let k = i; k <= a.length; k++) if (matchBoxes(a, b, k, j + 1)) return true;
       return false;
     }
-    if (i >= a.length || !fitsBox(a[i], b[j])) return false;
+    if (i >= a.length || !fitsBox(a, i, b, j)) return false;
   }
   return i === a.length;
 }
