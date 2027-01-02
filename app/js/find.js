@@ -3,18 +3,17 @@ import { leave, pullable } from './sheet.js';
 import { land, slide } from './motion.js';
 import { aksharas, parts, key, isVowelLetter } from './text.js';
 import { joined, bare } from './letters.js';
+import { alike, signed } from './alike.js';
 
 const ANY = () => ({ kind: 'any' });
 const fresh = () => ({ boxes: [ANY(), ANY()], open: true, starts: '', ends: '', contains: '', synonym: '', typed: '', last: '', close: '', pos: '', sort: 'common', near: null });
 export let state = fresh();
-const SHOWN = 3;                                               // close letters offered at once; the rest in a sheet
 let limit = 60, latest = null, turn = 0;
 const COMMON_SECOND = 'ത്ത ല്ല ന്ന ക്ഷ ണ്ട ക്ക ട്ട ര ന്ത സ്ത'.split(' ');
 
 const LETTER = { '': 'അ', 'ാ': 'ആ', 'ി': 'ഇ', 'ീ': 'ഈ', 'ു': 'ഉ', 'ൂ': 'ഊ', 'ൃ': 'ഋ', 'െ': 'എ', 'േ': 'ഏ', 'ൈ': 'ഐ', 'ൊ': 'ഒ', 'ോ': 'ഓ', 'ൗ': 'ഔ', 'ൌ': 'ഔ', '്': '്' };
 /** The text of a box: an aksharam, in any box but the first also with the chillu, ർ, ം or ഃ before it. { own, a, base, sign, tail } */
 const read = t => { const own = /^[ംഃൺ-ൿ]?/.exec(t)[0], a = t.slice(own.length); return { own, a, ...parts(a) }; };
-const signed = t => /^\u00a0?[ംഃ]/.test(t) && 'sign';
 const letterOf = p => bare(p.own === 'ം' ? joined(p.own, p.base) : p.own + p.base);
 const vowelOf = t => LETTER[read(t).sign] + read(t).tail;
 
@@ -92,34 +91,13 @@ export function findPage({ hold = () => () => {}, h, icon, link, T, ask, ready, 
     latest = r; watchers.forEach(f => f(r)); drawFound();
   };
   const num = n => n.toLocaleString('en-IN');
-  // The close letters: each is a switch, in the row on the page and in the sheet. The words of all that are on stand in one list; with none on, the letter asked for comes back.
-  const ofNow = () => query(s).second + s.boxes[1].kind, asked = () => latest.letters[0].id, chosen = () => s.near?.of === ofNow() ? s.near.ids : [asked()];
-  const choose = async ids => { s.near = ids.length && (ids.length > 1 || ids[0] !== asked()) ? { of: ofNow(), ids } : null; await update(); };
-  const toggle = id => { const now = chosen(); return choose(now.includes(id) ? now.filter(x => x !== id) : [...now, id]); };
-  const letterButton = (l, on, tap) => h('button', { type: 'button', 'data-id': l.id, 'aria-pressed': String(on), 'aria-label': `${l.letter}: ${L.words(num(l.total), l.total)}`, onclick: tap }, h('b', { lang: 'ml', class: signed(l.letter) }, bare(l.letter)), h('span', {}, num(l.total)));
-  /** The row on the page: the letter asked for, the nearest ones, and a few others that are on. The rest are in the sheet, so that the words stay near. */
-  const drawNear = r => {
-    if (!(r.letters?.length > 1)) return '';
-    const more = r.letters.filter((l, n) => n > SHOWN && l.on).slice(0, SHOWN), few = r.letters.filter((l, n) => n <= SHOWN || more.includes(l)), rest = r.letters.filter(l => !few.includes(l)), on = rest.filter(l => l.on).length;
-    return h('div', { class: 'alike', role: 'group', 'aria-label': L.near }, few.map(l => letterButton(l, l.on, async () => { await toggle(l.id); (out.querySelector(`.alike [data-id="${l.id}"]`) || out.querySelector('.alike button'))?.focus({ preventScroll: true }); })),
-      rest.length > 0 && h('button', { type: 'button', class: 'more' + (on ? ' some' : ''), 'aria-label': L.moreLetters(rest.length, on), onclick: nearSheet }, L.moreNear(rest.length), on > 0 && h('span', {}, `✓ ${on}`)));
-  };
-  /** All close letters, in groups. A tap on the name of a group takes all of it, or leaves all of it. */
-  function nearSheet() {
-    const all = latest.letters, list = h('div', { class: 'kinds-of' });
-    const paint = () => { const on = chosen(); for (const b of list.querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', String(on.includes(b.dataset.id))); for (const b of list.querySelectorAll('.all-of')) { const ids = b.dataset.ids.split(' '), n = ids.filter(x => on.includes(x)).length; b.setAttribute('aria-pressed', n === ids.length ? 'true' : n ? 'mixed' : 'false'); } };
-    list.append(h('div', { class: 'alike' }, letterButton(all[0], false, () => { toggle(all[0].id); paint(); })), ...['before', 'nasal', 'after', 'other'].map(k => [k, all.filter((l, n) => n && l.kind === k)]).filter(([, x]) => x.length).map(([k, x]) => {
-      const ids = x.map(l => l.id), name = h('button', { type: 'button', class: 'all-of', 'data-ids': ids.join(' '), onclick: () => { const now = chosen(); choose(ids.every(i => now.includes(i)) ? now.filter(i => !ids.includes(i)) : [...new Set([...now, ...ids])]); paint(); } }, h('i', {}), h('span', {}, L.kinds[k]));
-      return h('section', {}, name, h('div', { class: 'alike', role: 'group', 'aria-label': L.kinds[k] }, x.map(l => letterButton(l, false, () => { toggle(l.id); paint(); }))));
-    }));
-    paint();
-    const d = sheet(L.near, h('p', { class: 'hint' }, L.nearTip), list);
-    d.addEventListener('close', () => out.querySelector('.alike .more')?.focus({ preventScroll: true }));
-  }
+  // The close letters (alike.js). What is chosen holds as long as the second box asks for the same.
+  const ofNow = () => query(s).second + s.boxes[1].kind;
+  const drawNear = alike({ h, L, box: out, open: (...x) => sheet(...x), letters: () => latest.letters, chosen: () => s.near?.of === ofNow() ? s.near.ids : null, choose: ids => { s.near = ids && { of: ofNow(), ids }; return update(); } });
   const drawFound = () => {
     const r = latest, rows = [];
     if (!r) return;
-    const near = drawNear(r);
+    const near = drawNear();
     if (!r.total) return out.replaceChildren(near, h('div', { class: 'empty' }, h('p', {}, r.unknown ? L.unknown(s.synonym) : r.noSynonyms ? L.noSynonyms(s.synonym) : L.none), !r.unknown && !r.noSynonyms && !near && h('p', {}, L.noneTip)));
     out.replaceChildren(near,
       h('div', { class: 'tally' }, h('strong', { role: 'status' }, L.words(num(r.total), r.total)), h('button', { type: 'button', class: 'link', onclick: () => { s.sort = s.sort === 'common' ? 'order' : 'common'; update(); } }, s.sort === 'order' ? L.order : s.synonym ? L.closest : L.common)),

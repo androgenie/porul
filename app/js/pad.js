@@ -3,6 +3,7 @@ import { clean, mendSigns } from './text.js';
 import { leave, pullable, aboveKeyboard } from './sheet.js';
 import { lettersOf } from './prasam.js';
 import { bare, written } from './letters.js';
+import { alike } from './alike.js';
 import { readShloka, patternOf, possible } from './verse.js';
 import { METRES, lengths } from './metres.js';
 import { metreList } from './metre-list.js';
@@ -304,29 +305,34 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
     return { ...possible(l, l.metre, i, from, to), most, after: u[to]?.base || '', end: to === p.length, light: !!before && before.shown === 'L' && before.why === 'short', inside: !!before && before.word === u[from]?.word,
       keep, prasam: base && from < 2 && to > 1 && !(keep?.[1 - from] && r.prasam.level[i] < 2) ? { base, at: 1 - from } : null };      // a kept letter that is not the prasam may stay
   };
-  let meaning = '';
+  let meaning = '', near = null;                              // near: the close letters chosen, { of: the letter asked for, ids }
   /** again: what to offer after the list, and where nothing fits: { free: letters to let go, one by one, part: to look for a part of the word only } */
   const wordList = (slot, use, again = {}) => {
     const out = h('div', { class: 'found' }), sign = h('div', { class: 'strip big', 'aria-hidden': 'true' }, [...slot.pattern].map(w => h('i', { class: w === '?' ? 'none' : w })));
-    let turn = 0, limit = 40, wait;
+    let turn = 0, limit = 40, wait, letters = null;
+    const letter = slot.prasam || slot.letter, of = letter?.base, wanted = () => near && near.of === of ? near.ids : null;
+    const row = alike({ h, L: T.find, box: out, letters: () => letters, chosen: () => wanted(), choose: ids => { near = ids && { of, ids }; limit = 40; return draw(); },
+      open: (title, ...kids) => { const d = sheet(title, ...kids, h('button', { type: 'button', class: 'button go', onclick: () => leave(d) }, T.find.done)); told = n => { const b = d.querySelector('.go'); if (b) b.textContent = T.find.show(n.toLocaleString('en-IN'), n); }; told(total); d.addEventListener('close', () => { told = null; }); return d; } });
+    let told = null, total = 0;
     const draw = async () => {
       const mine = ++turn, slow = setTimeout(() => { if (mine === turn) out.replaceChildren(h('p', { class: 'quiet', role: 'status' }, T.find.finding)); }, 150);
       let x = null;
-      try { x = await words({ ...slot, synonym: meaning, limit }); } catch { /* said below */ }
+      try { x = await words({ ...slot, letter, near: wanted(), synonym: meaning, limit }); } catch { /* said below */ }
       clearTimeout(slow);
       if (mine !== turn) return;
       if (!x) return out.replaceChildren(h('p', { class: 'hint' }, T.openFailed));
+      letters = x.letters; total = x.total; told?.(total);
       const part = again.part && h('button', { type: 'button', class: 'link', onclick: again.part }, L.partOnly);
       if (!x.total) {
-        out.replaceChildren(h('p', { class: 'hint', role: 'status' }, x.unknown ? T.find.unknown(meaning) : L.noWords), part || '');
+        out.replaceChildren(row(), h('p', { class: 'hint', role: 'status' }, x.unknown ? T.find.unknown(meaning) : L.noWords), part || '');
         if (x.unknown || !again.free?.length) return;
         // one letter more that could change, the one with most words first
-        const more = (await Promise.all(again.free.map(async f => ({ ...f, n: (await words({ ...slot, ...f.slot, synonym: meaning, limit: 1 }).catch(() => null))?.total || 0 })))).filter(f => f.n).sort((p, q) => !q.text - !p.text || q.n - p.n);
-        if (mine === turn && more.length) out.firstChild.after(h('div', { class: 'free' }, more.slice(0, 3).map(f => h('button', { type: 'button', onclick: f.go }, (f.text ? L.free.bind(null, f.text) : L.vowelFree)(f.n.toLocaleString('en-IN'))))));
+        const more = (await Promise.all(again.free.map(async f => ({ ...f, n: (await words({ ...slot, letter, near: wanted(), ...f.slot, synonym: meaning, limit: 1 }).catch(() => null))?.total || 0 })))).filter(f => f.n).sort((p, q) => !q.text - !p.text || q.n - p.n);
+        if (mine === turn && more.length) out.querySelector('.hint').after(h('div', { class: 'free' }, more.slice(0, 3).map(f => h('button', { type: 'button', onclick: f.go }, (f.text ? L.free.bind(null, f.text) : L.vowelFree)(f.n.toLocaleString('en-IN'))))));
         return;
       }
       const rows = [];
-      out.replaceChildren(h('p', { class: 'quiet', role: 'status' }, T.find.words(x.total.toLocaleString('en-IN'), x.total)), h('ul', {}, x.words.map(w => { const g = h('span', { lang: 'ml' }); rows.push([w, g]); return h('li', {}, h('button', { type: 'button', class: 'word', onclick: () => use(w) }, h('b', { lang: 'ml' }, w), g)); })),
+      out.replaceChildren(row(), h('p', { class: 'quiet', role: 'status' }, T.find.words(x.total.toLocaleString('en-IN'), x.total)), h('ul', {}, x.words.map(w => { const g = h('span', { lang: 'ml' }); rows.push([w, g]); return h('li', {}, h('button', { type: 'button', class: 'word', onclick: () => use(w) }, h('b', { lang: 'ml' }, w), g)); })),
         x.total > x.words.length && h('button', { type: 'button', class: 'link', onclick: () => { limit += 100; draw(); } }, T.find.next((x.total - x.words.length).toLocaleString('en-IN'))) || '', part || '');
       fillGlosses(rows);
     };
@@ -349,6 +355,8 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
       d.close(); refresh();
     };
     const row = h('div', { class: 'stretch' }), box = h('div'), vowel = h('button', { type: 'button', class: 'any-vowel', hidden: true, onclick: () => { loose = !loose; show(); } }, L.anyVowel);
+    // Where the prasam letter is not in the word, a single letter that is kept may be a close one too. With several kept there would be too many buttons
+    const letterAt = (kept, a) => { const n = kept.length === 1 && kept[0][0], u = n !== false && units[a + n]; return u && /^[ക-ഹ]/.test(u.base) && u.text === u.base + u.sign + u.tail ? { letter: { at: n, base: (n ? units[a + n - 1].tail.slice(-1) : '') + u.base } } : {}; };
     const show = () => {
       const on = [...change].sort((x, y) => x - y), one = on.at(-1) - on[0] + 1 === on.length;
       row.replaceChildren(...units.slice(from, to).map((x, n) => h('button', { type: 'button', lang: 'ml', 'aria-pressed': String(!change.has(from + n)), onclick: () => {
@@ -358,10 +366,10 @@ export function padPage({ h, icon, T, screen, words, fillGlosses, store, ask, ho
       vowel.hidden = true; vowel.setAttribute('aria-pressed', String(loose));
       if (!on.length) return box.replaceChildren(h('p', { class: 'hint', role: 'status' }, L.changeOne));
       [a, b] = part ? [on[0], on.at(-1) + 1] : [from, to];
-      const kept = units.slice(a, b).map((x, n) => [n, x.text]).filter(([n]) => !change.has(a + n)), slot = { ...slotAt(i, a, b, kept.length ? Object.fromEntries(kept) : null), loose, not: units.slice(a, b).map(x => x.text).join('') };
+      const kept = units.slice(a, b).map((x, n) => [n, x.text]).filter(([n]) => !change.has(a + n)), slot = { ...letterAt(kept, a),  ...slotAt(i, a, b, kept.length ? Object.fromEntries(kept) : null), loose, not: units.slice(a, b).map(x => x.text).join('') };
       const vowels = kept.some(([n]) => /^[ക-ഹ]/.test(units[a + n].base)); vowel.hidden = !vowels;
       box.replaceChildren(...wordList(slot, use, {
-        free: [...vowels && !loose ? [{ slot: { loose: true }, go: () => { loose = true; show(); } }] : [], ...kept.map(([n, text]) => ({ text, slot: slotAt(i, a, b, Object.fromEntries(kept.filter(x => x[0] !== n))), go: () => { change.add(a + n); show(); } }))],
+        free: [...vowels && !loose ? [{ slot: { loose: true }, go: () => { loose = true; show(); } }] : [], ...kept.map(([n, text]) => ({ text, slot: { letter: null, near: null, ...slotAt(i, a, b, Object.fromEntries(kept.filter(x => x[0] !== n))) }, go: () => { change.add(a + n); show(); } }))],
         part: !part && one && on.length > 1 && on.length < size && (() => { part = true; show(); }),
       }));
     };

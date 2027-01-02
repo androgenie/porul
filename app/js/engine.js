@@ -4,7 +4,7 @@
 //   e.suggest('വീട്') / e.suggest('veedu')    search as you type
 //   e.find({ second: 'ൾക്ക', pattern: '–∪–' })  find words by letters, sound and rhythm
 //   e.page('കർമ്മം')                          which words share a page, and which are only linked
-import { key, looseKey, isVowelLetter, isKoottaksharam, sortKey } from './text.js';
+import { key, looseKey, parts, aksharas, isVowelLetter, isKoottaksharam, sortKey } from './text.js';
 import { second, exactOf, closeOf, spell, written, joined, apart, kindOf, withNasal, isJoined, soundedBefore } from './letters.js';
 import { split, weights, fits, readPattern, matchPattern } from './metre.js';
 import { fitsSlot } from './slot.js';
@@ -266,7 +266,7 @@ export class Engine {
   /** The letter asked for and the close ones, nearest first, each with its group (kindOf); those with fewer than ten words later, so that ത്ല with its one word does not stand before ത്ത. [{ id, letter, ids }] */
   closeLetters({ own, base, id }) {
     const from = [own, base], all = new Set(closeOf(own, base).flatMap(c => this.byClose.get(c) ?? NONE)), me = this.letters.get(id), nasal = this.letters.get(withNasal(own, base)); all.delete(me); all.delete(nasal);
-    return [{ id, letter: shown(own, base), ids: me?.ids || NONE, kind: '' }, ...[...all].map(l => [apart(from, l.from) + (l.ids.length < 10 ? 1 : 0), l]).sort((a, b) => a[0] - b[0] || b[1].ids.length - a[1].ids.length).map(([, l]) => ({ ...l, kind: kindOf(from, l.from) })), ...nasal ? [{ ...nasal, kind: 'nasal' }] : []];
+    return [{ id, letter: shown(own, base), ids: me?.ids || NONE, kind: '' }, ...[...all].map(l => [apart(from, l.from) + (l.ids.length < 10 ? 1 : 0), l]).sort((a, b) => a[0] - b[0] || b[1].ids.length - a[1].ids.length).map(([, l]) => ({ ...l, kind: kindOf(from, l.from) })), ...nasal ? [{ ...nasal, kind: 'nasal', also: /^[ങഞണനമ]്./.test(nasal.letter) ? 'ം' + nasal.letter.slice(2) : '' }] : []];      // also: how else it is written, ംഭ for മ്ഭ
   }
 
   /**
@@ -283,7 +283,7 @@ export class Engine {
       const sec = readSecond(f.second, tailOf(f.boxes?.[0])), list = this.closeLetters(sec).map(l => ({ ...l, ids: l.ids.filter(i => (!f.exactVowel || second(this.aksharas(i)).sign === sec.sign) && pass(i)) }));
       const on = list.filter(l => f.near?.includes(l.id)); if (!on.length) on.push(list[0]);
       found = on.flatMap(l => l.ids);                                  // no word has two of the letters
-      out.letters = list.filter((l, n) => !n || on.includes(l) || l.ids.length).map(l => ({ id: l.id, kind: l.kind, on: on.includes(l), letter: l.letter + (f.exactVowel ? sec.sign : ''), total: l.ids.length }));
+      out.letters = list.filter((l, n) => !n || on.includes(l) || l.ids.length).map(l => ({ id: l.id, kind: l.kind, on: on.includes(l), letter: l.letter + (f.exactVowel ? sec.sign : ''), ...l.also && { also: l.also + (f.exactVowel ? sec.sign : '') }, total: l.ids.length }));
     } else found = (f.phrases ? Array.from(this.order) : this.singles).filter(pass);
     const near = i => f.score.get(this.keys[i]) || 0;
     const cmp = f.sort === 'order' ? (a, b) => this.place[a] - this.place[b] : f.score ? (a, b) => near(b) - near(a) || this.rank[b] - this.rank[a] : (a, b) => this.rank[b] - this.rank[a] || this.place[a] - this.place[b];
@@ -291,12 +291,27 @@ export class Engine {
   }
 
   /** Words for a place in a shloka (slot.js), common ones first. */
+  /** Also with letter: { at, base: a prasam letter, with the sign before it }, for the close letters that fit there too, and near: the ids of those wanted. Then the answer has letters, as in find(). */
   fitting(slot, only = null, limit = 40) {
     this.prepareFind();
-    const n = slot.pattern.length, out = this.singles.filter(i => (!only || only.has(this.keys[i])) && this.aksharas(i).length === n && fitsSlot(this.aksharas(i), this.weights(i), slot));
+    const n = slot.pattern.length, letters = slot.letter && this.fittingLetters(slot, only), out = letters ? letters.filter(l => l.on).flatMap(l => l.ids) : this.singles.filter(i => (!only || only.has(this.keys[i])) && this.aksharas(i).length === n && fitsSlot(this.aksharas(i), this.weights(i), slot));
     const near = i => only?.get(this.keys[i]) || 0;
     out.sort((a, b) => near(b) - near(a) || this.rank[b] - this.rank[a] || this.place[a] - this.place[b]);
-    return { total: out.length, words: out.slice(0, limit).map(i => this.keys[i]) };
+    return { total: out.length, words: out.slice(0, limit).map(i => this.keys[i]), ...letters && { letters: letters.map(({ ids, ...l }) => ({ ...l, total: ids.length })) } };
+  }
+  /** The words that fit but for that one letter, by letter: the one asked for, then the close ones, nearest first. Of an aksharam that is kept, the rest must stay. */
+  fittingLetters(slot, only) {
+    const { at, base } = slot.letter, { [at]: whole, ...keep } = slot.keep || {}, rest = whole && !slot.loose ? whole.slice(parts(whole).base.length) : null, free = { ...slot, prasam: null, keep };
+    const asked = /^[ംഃൺ-ൿ]./.test(base) ? [base[0], base.slice(1)] : ['', base], id = exactOf(...asked), close = closeOf(...asked), all = new Map([[id, { id, from: asked, letter: shown(...asked), kind: '', ids: [] }]]);
+    for (const i of this.singles) {
+      const a = this.aksharas(i); if (a.length !== slot.pattern.length || only && !only.has(this.keys[i])) continue;
+      const p = parts(aksharas(a[at])[0]), own = at ? parts(a[at - 1]).tail.slice(-1) : '', x = exactOf(own, p.base);
+      if (x !== id && !closeOf(own, p.base).some(c => close.includes(c)) || rest !== null && a[at].slice(p.base.length) !== rest || !fitsSlot(a, this.weights(i), free)) continue;
+      if (!all.has(x)) all.set(x, { id: x, from: [own, p.base], letter: shown(own, p.base), kind: kindOf(asked, [own, p.base]), ids: [] });
+      all.get(x).ids.push(i);
+    }
+    const [first, ...others] = all.values(), list = [first, ...others.sort((a, b) => apart(asked, a.from) - apart(asked, b.from) || b.ids.length - a.ids.length)], on = slot.near?.length && list.some(l => slot.near.includes(l.id)) ? slot.near : [id];
+    return list.map(({ from, ...l }) => ({ ...l, on: on.includes(l.id) }));
   }
 
   tests(f) {

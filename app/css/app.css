@@ -228,6 +228,7 @@ textarea{width:100%;min-height:104px;margin:10px 0;padding:12px 14px;border:2px 
 .alike span{color:var(--soft)}
 .alike .more{color:var(--soft)}
 .alike [aria-pressed=true],.alike .some{border-color:var(--num);background:var(--pick)}
+.alike+.quiet{padding-top:14px}
 .kinds-of .alike{padding-top:8px}
 .all-of{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin-top:14px;text-align:start;font-size:1.0625rem;font-weight:700}
 .all-of span{padding-top:5px}
